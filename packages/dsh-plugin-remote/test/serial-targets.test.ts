@@ -89,8 +89,20 @@ describe("serial target fields", () => {
 })
 
 describe("serial target projection", () => {
-  it("uses state version 3 for the new serial fields", () => {
-    expect(remoteTargetsProjection.stateVersion).toBe(3)
+  it("uses state version 4 for the trust field", () => {
+    expect(remoteTargetsProjection.stateVersion).toBe(4)
+  })
+
+  it("parses a trusted SSH target", () => {
+    const trusted = {
+      ...sshTarget,
+      trust: { address: "10.0.0.5", range: "10.0.0.0/8", hostKeyAlias: "example.com" },
+    }
+    expect(parseTargetMeta({ kind: "remote/target-added", target: trusted })).toEqual({
+      kind: "remote/target-added",
+      target: trusted,
+    })
+    expect(normalizeTarget(trusted)).toEqual(trusted)
   })
 
   it("parses an old SSH-only meta value", () => {

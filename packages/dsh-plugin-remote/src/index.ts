@@ -2,7 +2,7 @@ import type { Context } from "@deepseek-ai/cordis"
 import type {} from "@deepseek-ai/dsh-host-webserver"
 import type {} from "@deepseek-ai/dsh-subagent"
 import type {} from "@deepseek-ai/dsh-workspace"
-import z from "@deepseek-ai/schemastery"
+import { Config } from "./config"
 import { PromptBroker } from "./host/prompts/broker"
 import { RemotePromptService } from "./host/prompts/service"
 import { type HostRuntime, RootRuntimes, type RuntimeConfig } from "./host/runtime"
@@ -13,117 +13,31 @@ import { parseAgentPublicKey, type SerialAgentKey } from "./host/serial/identity
 import { remoteTargetsProjection } from "./host/targets/projection"
 import { registerTools } from "./host/tools/index"
 import { AskpassServer } from "./host/transport/ssh/askpass-server"
+import { TrustPolicy } from "./host/trust/policy"
+import { SshTrustResolver } from "./host/trust/ssh-resolver"
 import { isValidTargetName } from "./shared/target"
+import { TrustedRanges } from "./shared/trusted-ranges"
 
 export const name = "remote"
 
 export const inject = ["tools", "sessionProjections", "subagents"]
 
-export interface Config {
-  sshPath: string
-  controlPersistSeconds: number
-  execTimeoutMs: number
-  execMaxTimeoutMs: number
-  maxOutputBytes: number
-  blockedSshOptions: string[]
-  defaultPromptPattern: string
-  sessionIdleMs: number
-  sessionSendTimeoutMs: number
-  maxSecretRetries: number
-  serialAgents: Array<{ name: string; publicKey: string }>
-  serialGatewayPath: string
-  serialRequestTimeoutMs: number
-  serialReplayBytes: number
+interface SettingsLike {
+  configure(presentation: { auto?: boolean }, owner?: unknown): () => void
 }
 
-export const Config = z.object({
-  sshPath: z.string().default("ssh").description("The ssh command to run."),
-  controlPersistSeconds: z
-    .number()
-    .step(1)
-    .min(0)
-    .max(86400)
-    .default(600)
-    .description("Seconds an unused ControlMaster stays open."),
-  execTimeoutMs: z
-    .number()
-    .step(1)
-    .min(1)
-    .default(120000)
-    .description("Default timeout of remote_exec in milliseconds."),
-  execMaxTimeoutMs: z
-    .number()
-    .step(1)
-    .min(1)
-    .default(600000)
-    .description("Largest timeout remote_exec accepts in milliseconds."),
-  maxOutputBytes: z
-    .number()
-    .step(1)
-    .min(1024)
-    .default(30000)
-    .description("Bytes of tool output kept; the tail is kept."),
-  blockedSshOptions: z
-    .array(z.string())
-    .default(["ProxyCommand", "LocalCommand", "PermitLocalCommand", "KnownHostsCommand", "Match"])
-    .description("ssh -o option names the model may not set."),
-  defaultPromptPattern: z
-    .string()
-    .default("[>#$%]\\s*$")
-    .description("Default regular expression for an interactive prompt."),
-  sessionIdleMs: z
-    .number()
-    .step(1)
-    .min(100)
-    .default(2000)
-    .description("Silence that ends a wait for interactive output, in milliseconds."),
-  sessionSendTimeoutMs: z
-    .number()
-    .step(1)
-    .min(1)
-    .default(30000)
-    .description("Default wait for remote_session_send in milliseconds."),
-  maxSecretRetries: z
-    .number()
-    .step(1)
-    .min(0)
-    .max(10)
-    .default(2)
-    .description("Times a refused password is asked for again."),
-  serialAgents: z
-    .array(
-      z.object({
-        name: z.string(),
-        publicKey: z.string(),
-      }),
-    )
-    .default([])
-    .description(
-      'Authorized dsh-serial-agent keys. Add the JSON line that "dsh-serial-agent pubkey" prints under "config:", for example - {"name":"lab-mac","publicKey":"..."}.',
-    ),
-  serialGatewayPath: z
-    .string()
-    .default("/remote-serial/agent")
-    .description("Path where dsh-serial-agent opens its WebSocket."),
-  serialRequestTimeoutMs: z
-    .number()
-    .step(1)
-    .min(1000)
-    .default(10000)
-    .description("Milliseconds before a request to a serial agent fails."),
-  serialReplayBytes: z
-    .number()
-    .step(1)
-    .min(0)
-    .default(4096)
-    .description("Bytes of earlier console output shown when a session attaches to an open port."),
-})
+export { Config }
 
 /** Host half: tools, SSH and serial connections, in-memory passwords, and the card bridge. */
 export async function apply(ctx: Context, config: Config): Promise<void> {
   if (!config.serialGatewayPath.startsWith("/")) {
     throw new Error('serialGatewayPath must start with "/"')
   }
+  parseTrustedDestinations(config.trustedDestinations.get())
+  const trust = new TrustPolicy(
+    () => TrustedRanges.parse(config.trustedDestinations.get()),
+    new SshTrustResolver(config.sshPath),
+  )
   const authorized = authorizeSerialAgents(config.serialAgents)
   const serial = new SerialAgents(authorized)
   const gateway = new SerialGateway(serial, {
@@ -156,6 +70,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     secrets,
     askpass,
     serial,
+    trust,
     runtimeFor: (agent) => {
       if (runtimes === undefined) throw new Error("The remote plugin is still starting")
       return runtimes.get(agent)
@@ -172,6 +87,13 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   runtimes = new RootRuntimes(host)
   new RemotePromptService(ctx, broker)
   registerTools(ctx, host)
+  ctx.inject(["settings"], (settingsCtx) => {
+    const settings = (settingsCtx as Context & { settings: SettingsLike }).settings
+    settingsCtx.effect(
+      () => settings.configure({ auto: false }, ctx.fiber),
+      "remote: settings page policy",
+    )
+  })
   ctx.inject(["webServer"], (webCtx) => {
     webCtx.effect(() => gateway.attach(webCtx.webServer), "remote: serial agent gateway")
   })
@@ -191,6 +113,15 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     },
     "remote: connections and passwords",
   )
+}
+
+function parseTrustedDestinations(entries: readonly string[]): TrustedRanges {
+  try {
+    return TrustedRanges.parse(entries)
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    throw new Error(`trustedDestinations: ${detail}`)
+  }
 }
 
 /** Validate the agent keys once at load; a bad entry fails the whole plugin. */

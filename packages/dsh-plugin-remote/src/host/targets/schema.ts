@@ -21,6 +21,7 @@ export const sshTargetSchema = z.object({
   secrets: z.array(z.string()),
   promptPattern: z.string().optional(),
   initCommands: z.array(z.string()),
+  trust: z.object({ address: z.string(), range: z.string(), hostKeyAlias: z.string() }).optional(),
 })
 
 export const serialTargetSchema = z.object({

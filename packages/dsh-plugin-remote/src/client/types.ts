@@ -3,10 +3,54 @@ import type { RemotePromptAnswer, RemotePromptEvent, RemotePromptRequest } from 
 
 export type Translate = (key: string, params?: Record<string, unknown>) => string
 
+export interface SlotRegistration {
+  readonly name: string
+  readonly id?: string
+  readonly key?: string
+  readonly order?: number
+  readonly label?: string | (() => string)
+  readonly locale?: string
+}
+
 export interface SlotsService {
   inject(key: string, register: () => () => void): () => void
   // biome-ignore lint/suspicious/noExplicitAny: the slot runtime supplies the props
-  register(options: Record<string, unknown>, component: ComponentType<any>): () => void
+  register(options: SlotRegistration, component: ComponentType<any>): () => void
+}
+
+export interface RemoteSettingsValues {
+  readonly trustedDestinations?: unknown
+}
+
+export type SettingsPathOp =
+  | { readonly op: "set"; readonly path: readonly string[]; readonly value: unknown }
+  | { readonly op: "unset"; readonly path: readonly string[] }
+
+export interface ConfigFormSnapshot<T> {
+  readonly status: "loading" | "ready" | "unavailable"
+  readonly value: T | undefined
+  readonly revision: number | undefined
+  readonly writable: boolean
+}
+
+export interface ConfigForm<T> {
+  getSnapshot(): ConfigFormSnapshot<T>
+  subscribe(listener: () => void): () => void
+  mutate(ops: readonly SettingsPathOp[], expectedRevision?: number): Promise<boolean>
+}
+
+export interface ConfigFormsService {
+  get<T>(namespace: string): ConfigForm<T>
+  whileServed(
+    namespaces: readonly string[],
+    register: (served: ReadonlySet<string>) => () => void,
+  ): () => void
+}
+
+export interface SettingsClientContext {
+  effect(effect: () => (() => void) | undefined, label?: string): void
+  readonly slots: SlotsService
+  readonly configForms: ConfigFormsService
 }
 
 export interface LocaleService {
@@ -42,6 +86,7 @@ export interface ClientContext {
   slots: SlotsService
   locale: LocaleService
   remote: RemoteService
+  inject(deps: string[], callback: (scope: SettingsClientContext) => void): void
 }
 
 /** The lazy argument reader the Harness gives a tool card. */

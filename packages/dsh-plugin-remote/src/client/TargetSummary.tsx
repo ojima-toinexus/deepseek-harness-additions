@@ -39,6 +39,12 @@ function SshTargetSummary({ target, t }: { target: SshTarget; t: Translate }): R
       <dd>{target.kind === "linux" ? t("kind.linux") : t("kind.network")}</dd>
       <dt>{t("label.jump")}</dt>
       <dd>{target.jump ?? t("label.none")}</dd>
+      {target.trust === undefined ? null : (
+        <>
+          <dt>{t("label.trustedRange")}</dt>
+          <dd>{`${target.trust.address} (${target.trust.range})`}</dd>
+        </>
+      )}
       {target.sshOptions.length === 0 ? null : (
         <>
           <dt>{t("label.options")}</dt>

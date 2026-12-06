@@ -56,6 +56,55 @@ agent reads it with `remote_target_list`.
    only when you expect the host.
 4. A target is recorded only after the connection succeeds.
 
+## Trusted destinations
+
+List IP addresses or CIDR blocks in `trustedDestinations` to let the agent
+register hosts in those ranges without the approval card. Edit the list in
+**Settings → Remote hosts** in the Web UI. The page checks each entry before it
+saves it, and a change applies at once without a plugin reload. The same list
+can also be written in the profile patch:
+
+```yaml
+- id: remote
+  config:
+    trustedDestinations:
+      - 10.0.0.0/8
+      - 192.168.1.10
+      - fd00::/8
+```
+
+When the agent adds an SSH target, the plugin runs `ssh -G` with the same
+user, port, and `-o` options to find the real `HostName`, then resolves that
+name. The target is trusted only when every address is in the list. Then:
+
+- No approval card is shown. If the target lists password fields, a card still
+  asks for them.
+- The connection is pinned to the checked address with `-o HostName=<address>`,
+  so a later DNS change cannot move it to another host. It also sets
+  `-o HostKeyAlias=<name>`, so `known_hosts` still checks the key under the
+  host name (or the `HostKeyAlias` of your ssh config).
+- A new host key is accepted without asking. A changed host key is still
+  refused. If you later remove the range from the list, the host key card comes
+  back for that target.
+- `remote_target_list` and the tool result show the address and the range.
+
+The approval card is still shown when:
+
+- the target uses a `jump` target,
+- the ssh config sends the host through `ProxyJump` or `ProxyCommand`,
+- the model sets `StrictHostKeyChecking`, `UserKnownHostsFile`,
+  `GlobalKnownHostsFile`, `HostKeyAlias`, `KnownHostsCommand`,
+  `VerifyHostKeyDNS`, or `NoHostAuthenticationForLocalhost`,
+- `ssh -G` fails or the host name does not resolve,
+- any resolved address is outside the list, or
+- the target uses the serial transport.
+
+Removing a range from the list does not remove targets that are already
+registered; they stay usable until `remote_target_remove`.
+
+Only the root session registers targets. A sub-agent still gets an error from
+`remote_target_add`, and it can use the targets the root session registered.
+
 Passwords live in the Harness Host process only. They are cleared when the
 target is removed, when authentication fails, or when the Harness restarts.
 They are never written to the session log, the profile, or the credentials
@@ -124,12 +173,16 @@ The settings namespace is `remote`.
 | `serialGatewayPath`      | `"/remote-serial/agent"`                                                           | Path where `dsh-serial-agent` opens its WebSocket.                    |
 | `serialRequestTimeoutMs` | `10000`                                                                            | Milliseconds before a request to an agent fails.                      |
 | `serialReplayBytes`      | `4096`                                                                             | Earlier console output shown when a session attaches to an open port. |
+| `trustedDestinations`    | `[]`                                                                               | IP addresses or CIDR blocks registered without the approval card.     |
 
 ## Security
 
 - A target is approved once, in the registration card. After that, commands
   and file writes on that target do not prompt again. Treat approval as a
   decision to let the agent run anything that user can run on that host.
+- A range in `trustedDestinations` is that same decision made in advance for
+  every host in the range, including its new host keys. List only networks
+  where you would approve any host.
 - The `-o` options that can run a local command are refused. The list is
   `blockedSshOptions`; remove an entry only if you understand the risk.
 - Passwords are passed to OpenSSH through an askpass helper and to sudo through

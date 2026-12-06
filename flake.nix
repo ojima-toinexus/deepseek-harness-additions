@@ -3,10 +3,21 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    # Only the checks use this input. The Home Manager module itself takes
+    # Home Manager from the configuration that imports it.
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      home-manager,
+    }:
     let
       systems = [
         "x86_64-linux"
@@ -35,6 +46,11 @@
       darwinModules = {
         dsh-serial-agent = import ./serial-agent/nix/darwin-module.nix self;
         default = self.darwinModules.dsh-serial-agent;
+      };
+
+      homeModules = {
+        dsh-serial-agent = import ./serial-agent/nix/home-module.nix self;
+        default = self.homeModules.dsh-serial-agent;
       };
 
       devShells = forAllSystems (pkgs: {
@@ -90,6 +106,57 @@
               kernelModules = bootModules;
               after = service.after;
             });
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          home-module =
+            let
+              homeDirectory = "/Users/tester";
+              evaluated = home-manager.lib.homeManagerConfiguration {
+                inherit pkgs;
+                modules = [
+                  self.homeModules.dsh-serial-agent
+                  {
+                    home = {
+                      username = "tester";
+                      inherit homeDirectory;
+                      stateVersion = "25.05";
+                    };
+                    services.dsh-serial-agent = {
+                      enable = true;
+                      settings.server = "ws://127.0.0.1:8080/remote-serial/agent";
+                    };
+                  }
+                ];
+              };
+              cfg = evaluated.config.services.dsh-serial-agent;
+              agent = evaluated.config.launchd.agents.dsh-serial-agent;
+              arguments = agent.config.ProgramArguments;
+              expectedLogFile = "${homeDirectory}/Library/Logs/dsh-serial-agent.log";
+              expectedAllow = [
+                "/dev/cu.usbserial*"
+                "/dev/cu.usbmodem*"
+                "/dev/cu.SLAB_USBtoUART*"
+                "/dev/cu.wchusbserial*"
+              ];
+            in
+            assert lib.assertMsg agent.enable "services.dsh-serial-agent: the launchd agent is not enabled";
+            assert lib.assertMsg (builtins.head arguments == lib.getExe cfg.package)
+              "services.dsh-serial-agent: the launchd agent does not run the package";
+            assert lib.assertMsg (builtins.elem "--config" arguments)
+              "services.dsh-serial-agent: the launchd agent does not pass --config";
+            assert lib.assertMsg (agent.config.KeepAlive == true && agent.config.RunAtLoad == true)
+              "services.dsh-serial-agent: the launchd agent does not start at load and stay alive";
+            assert lib.assertMsg (agent.config.StandardOutPath == expectedLogFile)
+              "services.dsh-serial-agent: the default log file is not ${expectedLogFile}";
+            assert lib.assertMsg (cfg.settings.allow == expectedAllow)
+              "services.dsh-serial-agent: the default allow list is not the macOS one";
+            builtins.seq evaluated.activationPackage.drvPath (
+              pkgs.writeText "dsh-serial-agent-home-module-check.json" (builtins.toJSON {
+                programArguments = arguments;
+                logFile = agent.config.StandardOutPath;
+                allow = cfg.settings.allow;
+              })
+            );
         }
       );
     };

@@ -152,9 +152,9 @@ function assertAnswer(request: RemotePromptRequest, answer: RemotePromptAnswer):
     }
   }
   if (request.kind === "secret") {
-    const field = request.fields[0]
-    if (field !== undefined && answer.values?.[field.name] === undefined) {
-      throw new PromptAnswerError("A secret card needs a value for its field")
+    const missing = request.fields.find((field) => answer.values?.[field.name] === undefined)
+    if (missing !== undefined) {
+      throw new PromptAnswerError(`A secret card needs a value for ${JSON.stringify(missing.name)}`)
     }
   }
 }

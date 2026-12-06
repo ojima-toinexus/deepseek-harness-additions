@@ -7,7 +7,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -25,6 +24,7 @@ import (
 	"github.com/1outres/my-dsh-plugins/serial-agent/internal/manager"
 	"github.com/1outres/my-dsh-plugins/serial-agent/internal/ports"
 	"github.com/1outres/my-dsh-plugins/serial-agent/internal/protocol"
+	"github.com/1outres/my-dsh-plugins/serial-agent/internal/ptytest"
 	"github.com/1outres/my-dsh-plugins/serial-agent/internal/serialport"
 )
 
@@ -151,14 +151,7 @@ func TestSerialAgentOverPseudoTerminal(t *testing.T) {
 	if written.Written != 5 {
 		t.Fatalf("written = %d", written.Written)
 	}
-	if err := ptmx.SetReadDeadline(time.Now().Add(3 * time.Second)); err != nil {
-		t.Fatal(err)
-	}
-	buffer := make([]byte, 5)
-	if _, err := io.ReadFull(ptmx, buffer); err != nil {
-		t.Fatalf("read pty: %v", err)
-	}
-	if string(buffer) != "world" {
+	if buffer := ptytest.ReadFull(t, ptmx, 5, 3*time.Second); string(buffer) != "world" {
 		t.Fatalf("pty received %q", buffer)
 	}
 

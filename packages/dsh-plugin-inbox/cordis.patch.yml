@@ -1,0 +1,6 @@
+# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-inbox).
+# The @1outres/dsh-plugins bundle inserts the same "inbox" row, so select
+# one bundle or the other, never both.
+- insert:
+    - id: inbox
+      name: "@1outres/dsh-plugin-inbox"

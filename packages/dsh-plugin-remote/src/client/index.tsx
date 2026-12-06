@@ -1,6 +1,7 @@
 import { createPromptBridge } from "./bridge"
 import { en, ja, zh } from "./i18n"
 import { REMOTE_TOOL_NAMES, RemoteToolView } from "./RemoteToolView"
+import { registerSettingsSection } from "./settings/register"
 import { REMOTE_CSS } from "./styles"
 import type { ClientContext, ToolCallProps } from "./types"
 
@@ -31,6 +32,8 @@ export async function apply(ctx: ClientContext): Promise<void> {
       root.removeAttribute("data-remote-plugin")
     }
   }, "remote: styles")
+
+  ctx.inject(["configForms"], (scope) => registerSettingsSection(scope, t))
 
   const bridge = await createPromptBridge(ctx)
   ctx.effect(() => () => bridge.dispose(), "remote: card bridge")

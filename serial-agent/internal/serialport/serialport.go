@@ -80,6 +80,12 @@ func (SystemOpener) Open(path string, settings Settings) (Port, error) {
 		_ = closeDevice(fd)
 		return nil, openError("take exclusive access to "+path, err)
 	}
+	// TIOCEXCL alone is not enough: root ignores it, and macOS pseudo
+	// terminals ignore it for everyone. The lock also stops a second open.
+	if err := unix.Flock(fd, unix.LOCK_EX|unix.LOCK_NB); err != nil {
+		_ = closeDevice(fd)
+		return nil, lockError("lock "+path, err)
+	}
 	if err := applySettings(fd, settings); err != nil {
 		_ = closeDevice(fd)
 		return nil, err
@@ -291,6 +297,13 @@ func openError(action string, err error) error {
 	default:
 		return fmt.Errorf("%s: %w", action, err)
 	}
+}
+
+func lockError(action string, err error) error {
+	if errors.Is(err, unix.EWOULDBLOCK) {
+		return fmt.Errorf("%w: %s: %v", ErrBusy, action, err)
+	}
+	return fmt.Errorf("%s: %w", action, err)
 }
 
 func settingsError(action string, err error) error {

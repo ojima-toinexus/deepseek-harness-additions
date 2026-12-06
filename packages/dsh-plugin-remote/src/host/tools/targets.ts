@@ -15,12 +15,15 @@ import {
 import type { RemoteTarget, SerialSettings, SerialTarget, SshTarget } from "../../shared/types"
 import type { HostRuntime, RootRuntime } from "../runtime"
 import { compilePromptPattern } from "../sessions/terminal"
+import type { TrustDecision } from "../trust/policy"
 import { requireUserCard, runtimeFor } from "./common"
 import { targetParameter, targetStatusSchema, targetValueSchema } from "./schema"
 
 const addDescription = `Register one target for this session: an SSH host, or a serial console cable behind a dsh-serial-agent. For an SSH target the connection is opened during registration; for a serial target the agent must be online and the device must exist. Call remote_serial_agents first to see the authorized agents, their device paths, and which ports are already in use. Serial consoles often show a prompt only after an empty Enter: open a session, then call remote_session_send with an empty text.
 
 The user sees a card with the destination or agent fingerprint, the device, and one password field per name in the secrets list. They approve it and type the passwords there. Never ask for a password in the chat and never put one in a tool argument.
+
+An SSH host whose addresses are all in a trusted range that the user configured is registered without the approval card, and its new host key is accepted without asking. A card still asks for the passwords in the secrets list. A target behind a jump host always needs the card.
 
 Use remote_target_list to see what is registered. A target cannot be edited; remove it and add it again.`
 
@@ -48,6 +51,11 @@ interface AddArgs {
   secrets?: string[]
   promptPattern?: string
   initCommands?: string[]
+}
+
+const SERIAL_DECISION: TrustDecision = {
+  trusted: false,
+  reason: "Serial targets always need approval",
 }
 
 const SSH_ONLY = ["host", "user", "port", "jump", "sshOptions"] as const
@@ -180,15 +188,7 @@ export function registerTargetTools(ctx: Context, host: HostRuntime): void {
             connected: { type: "boolean", required: true },
           },
         },
-        render: (_args, value) => [
-          {
-            type: "text",
-            text:
-              value.target.transport === "ssh"
-                ? `Connected to ${value.target.name} (${value.target.host} as a ${value.target.kind} target).`
-                : `Connected to ${value.target.name} (${value.target.agent}:${value.target.device} at ${formatSerialSettings(value.target.serial)}).`,
-          },
-        ],
+        render: (_args, value) => [{ type: "text", text: describeAddedTarget(value.target) }],
         presentationMeta: (_args, value) => ({ kind: "remote/target-added", target: value.target }),
       },
       async execute(args, exec) {
@@ -206,15 +206,27 @@ export function registerTargetTools(ctx: Context, host: HostRuntime): void {
             : await buildSerialTarget(args, host, exec.signal)
         if (target.promptPattern !== undefined) compilePromptPattern(target.promptPattern)
         const prompter = runtime.prompter(exec.callId, exec.signal)
-        const values = await prompter.askRegistration(target, target.secrets)
-        host.secrets.setMany(runtime.sessionId, target.name, values)
+        const decision =
+          target.transport === "ssh"
+            ? await host.trust.evaluate(target, exec.signal)
+            : SERIAL_DECISION
+        const registered: RemoteTarget =
+          decision.trusted && target.transport === "ssh"
+            ? { ...target, trust: decision.trust }
+            : target
+        const values = decision.trusted
+          ? await prompter.askSecrets(registered, registered.secrets)
+          : await prompter.askRegistration(registered, registered.secrets)
+        host.secrets.setMany(runtime.sessionId, registered.name, values)
         try {
-          await runtime.transportFor(target).connect(target, runtime.call(exec.callId, exec.signal))
+          await runtime
+            .transportFor(registered)
+            .connect(registered, runtime.call(exec.callId, exec.signal))
         } catch (error) {
-          host.secrets.deleteTarget(runtime.sessionId, target.name)
+          host.secrets.deleteTarget(runtime.sessionId, registered.name)
           throw error
         }
-        return { target, connected: true }
+        return { target: registered, connected: true }
       },
     }),
   )
@@ -415,6 +427,21 @@ async function buildSerialTarget(
   return normalizeTarget(target) as SerialTarget
 }
 
+function describeAddedTarget(target: RemoteTarget): string {
+  if (target.transport === "serial") {
+    return `Connected to ${target.name} (${target.agent}:${target.device} at ${formatSerialSettings(target.serial)}).`
+  }
+  const connected = `Connected to ${target.name} (${target.host} as a ${target.kind} target).`
+  if (target.trust === undefined) return connected
+  return `${connected} No approval card was shown: ${target.trust.address} is in the trusted range ${target.trust.range}.`
+}
+
+function describeApproval(target: SshTarget): string {
+  return target.trust === undefined
+    ? "approved by the user"
+    : `trusted (${target.trust.address} in ${target.trust.range})`
+}
+
 function describeTargetStatus(row: {
   target: RemoteTarget
   connected: boolean
@@ -439,6 +466,7 @@ function describeTargetStatus(row: {
       `  connection: ${row.connected ? "open" : "closed"}`,
       `  jump: ${target.jump ?? "none"}`,
       `  ssh options: ${target.sshOptions.length === 0 ? "none" : target.sshOptions.join(" ")}`,
+      `  approval: ${describeApproval(target)}`,
       ...tail,
     ].join("\n")
   }

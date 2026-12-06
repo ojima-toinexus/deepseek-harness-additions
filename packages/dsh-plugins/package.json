@@ -42,6 +42,7 @@
     "@1outres/dsh-plugin-daily-workspace": "workspace:*",
     "@1outres/dsh-plugin-edit-message": "workspace:*",
     "@1outres/dsh-plugin-exa": "workspace:*",
+    "@1outres/dsh-plugin-inbox": "workspace:*",
     "@1outres/dsh-plugin-mobile": "workspace:*",
     "@1outres/dsh-plugin-mode-memory": "workspace:*",
     "@1outres/dsh-plugin-model-picker": "workspace:*",

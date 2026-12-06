@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Inbox",
+    "description": "Shows your sessions as an inbox in the Workspaces region: Pinned, Active, Working, Snoozed, and Settled. Settle a session when it is done for now, or snooze it until later, so Active holds only what needs you. The button left of New session switches back to the Workspaces browser."
+  }
+}

@@ -51,6 +51,26 @@ describe("PromptBroker", () => {
     await answer
   })
 
+  it("needs a value for every field of a secret card", async () => {
+    const broker = new PromptBroker()
+    const answer = broker.ask({
+      ...request,
+      fields: [
+        { name: "login", label: "Login password", masked: true },
+        { name: "sudo", label: "sudo password", masked: true },
+      ],
+    })
+    const prompt = broker.pending()[0] as RemotePromptRequest
+    expect(() => broker.answer(prompt.id, { decision: "submit", values: { login: "a" } })).toThrow(
+      /"sudo"/,
+    )
+    broker.answer(prompt.id, { decision: "submit", values: { login: "a", sudo: "b" } })
+    await expect(answer).resolves.toEqual({
+      decision: "submit",
+      values: { login: "a", sudo: "b" },
+    })
+  })
+
   it("rejects when the tool call is cancelled", async () => {
     const broker = new PromptBroker()
     const controller = new AbortController()

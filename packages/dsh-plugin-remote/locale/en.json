@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Remote hosts",
-    "description": "Lets the agent run commands, edit files and use interactive shells on SSH hosts and on serial consoles behind dsh-serial-agent. You approve each target and type its passwords in a masked card, so the model never sees them."
+    "description": "Lets the agent run commands, edit files and use interactive shells on SSH hosts and on serial consoles behind dsh-serial-agent. You approve each target and type its passwords in a masked card, so the model never sees them. Hosts in trusted IP ranges are registered without the approval card."
   },
   "title.remote_target_add": "Add a remote target",
   "title.remote_target_list": "List remote targets",
@@ -32,6 +32,7 @@
   "card.secret.title": "Enter a password",
   "card.secret.submit": "Send",
   "card.secret.retry": "The previous value was refused. Enter it again.",
+  "card.secret.trustedDetail": "This host is in a trusted range, so it is registered without approval. Enter its passwords here. The model never sees these values.",
   "card.reason": "Reason (sent to the model when you reject)",
   "card.cancel": "Cancel",
   "label.host": "Host",
@@ -42,6 +43,7 @@
   "label.options": "SSH options",
   "label.initCommands": "Opening commands",
   "label.none": "none",
+  "label.trustedRange": "Trusted range",
   "label.fingerprint": "Fingerprint",
   "label.algorithm": "Key type",
   "label.hostKeyHost": "Host key for",
@@ -70,5 +72,26 @@
   "summary.path": "Path",
   "summary.target": "Target",
   "summary.session": "Session",
-  "error.answer": "The Host refused the answer: {message}"
+  "error.answer": "The Host refused the answer: {message}",
+  "settings.nav": "Remote hosts",
+  "settings.title": "Trusted destinations",
+  "settings.description": "SSH hosts in these IP addresses or CIDR blocks are registered without the approval card. The agent can then connect to them and work on them without asking you.",
+  "settings.noteHostKey": "A new host key is accepted without asking. A changed host key is still refused.",
+  "settings.notePasswords": "When a password is needed, the password card still appears.",
+  "settings.noteCard": "Targets behind a jump host, hosts that go through ProxyJump or ProxyCommand, and serial targets always show the approval card.",
+  "settings.loading": "Loading configuration…",
+  "settings.listTitle": "Trusted ranges",
+  "settings.empty": "No ranges yet. Every target shows the approval card.",
+  "settings.remove": "Remove",
+  "settings.removeLabel": "Remove {entry}",
+  "settings.inputLabel": "IP address or CIDR block to add",
+  "settings.inputHint": "For example 10.0.0.0/8, 192.168.1.10, or fd00::/8. Changes apply at once. Targets that are already registered stay when you remove a range.",
+  "settings.add": "Add",
+  "settings.problem.empty": "Enter an IP address or a CIDR block.",
+  "settings.problem.address": "Enter an IPv4 or IPv6 address, or a CIDR block such as 10.0.0.0/8.",
+  "settings.problem.prefix": "The number after / must be 0 to 32 for IPv4, or 0 to 128 for IPv6.",
+  "settings.problem.duplicate": "This entry is already in the list.",
+  "settings.readOnly": "This configuration is read-only.",
+  "settings.writeError": "The Host refused the change. Try again.",
+  "settings.unavailable": "This configuration is not available."
 }

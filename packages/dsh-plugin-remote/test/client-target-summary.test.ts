@@ -74,6 +74,17 @@ describe("target summary", () => {
     expect(render(serial)).toContain(en["card.register.serialDetail"] as string)
   })
 
+  it("shows the trusted address and range of a trusted target", () => {
+    const html = render({
+      ...ssh,
+      jump: undefined,
+      trust: { address: "198.51.100.10", range: "198.51.100.0/24", hostKeyAlias: "web1" },
+    } as SshTarget)
+    expect(html).toContain(en["label.trustedRange"] as string)
+    expect(html).toContain("<dd>198.51.100.10 (198.51.100.0/24)</dd>")
+    expect(render(ssh)).not.toContain(en["label.trustedRange"] as string)
+  })
+
   it("keeps the ssh fields off the serial card", () => {
     const html = render(serial)
     expect(html).not.toContain(en["label.host"] as string)

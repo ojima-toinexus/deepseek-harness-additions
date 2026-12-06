@@ -16,6 +16,7 @@ import { SerialTransport } from "./transport/serial/serial-transport"
 import { type SshConnectionOptions, SshConnections } from "./transport/ssh/connection"
 import { SshTransport } from "./transport/ssh/ssh-transport"
 import type { RemoteTransport, TransportCall, TransportPrompter } from "./transport/transport"
+import type { TrustPolicy } from "./trust/policy"
 
 export interface RuntimeConfig {
   sshPath: string
@@ -33,28 +34,33 @@ export interface RuntimeConfig {
 
 const MAX_FILE_BYTES = 64_000_000
 
+export interface CallPrompterOptions {
+  broker: PromptBroker
+  secrets: SecretStore
+  trust: TrustPolicy
+  sessionId: string
+  callId: string
+  signal: AbortSignal
+  allowUserCards: boolean
+}
+
 export class CallPrompter implements TransportPrompter {
   readonly #broker: PromptBroker
   readonly #secrets: SecretStore
+  readonly #trust: TrustPolicy
   readonly #sessionId: string
   readonly #callId: string
   readonly #signal: AbortSignal
   readonly #allowUserCards: boolean
 
-  constructor(
-    broker: PromptBroker,
-    secrets: SecretStore,
-    sessionId: string,
-    callId: string,
-    signal: AbortSignal,
-    allowUserCards: boolean,
-  ) {
-    this.#broker = broker
-    this.#secrets = secrets
-    this.#sessionId = sessionId
-    this.#callId = callId
-    this.#signal = signal
-    this.#allowUserCards = allowUserCards
+  constructor(options: CallPrompterOptions) {
+    this.#broker = options.broker
+    this.#secrets = options.secrets
+    this.#trust = options.trust
+    this.#sessionId = options.sessionId
+    this.#callId = options.callId
+    this.#signal = options.signal
+    this.#allowUserCards = options.allowUserCards
   }
 
   async secret(
@@ -85,6 +91,7 @@ export class CallPrompter implements TransportPrompter {
     target: RemoteTarget,
     hostKey: { host: string; algorithm: string; fingerprint: string } | undefined,
   ): Promise<boolean> {
+    if (this.#trust.allowsHostKey(target)) return true
     const answer = await this.#ask({
       kind: "hostkey",
       title: "",
@@ -109,6 +116,22 @@ export class CallPrompter implements TransportPrompter {
     if (answer.decision !== "approve")
       throw new Error(answer.reason ?? "The user rejected the target registration")
     return answer.values ?? {}
+  }
+
+  async askSecrets(target: RemoteTarget, fields: string[]): Promise<Record<string, string>> {
+    if (fields.length === 0) return {}
+    const answer = await this.#ask({
+      kind: "secret",
+      title: "",
+      target,
+      fields: fields.map((name) => ({ name, label: secretFieldLabel(name), masked: true })),
+    })
+    if (answer.decision !== "submit")
+      throw new Error(answer.reason ?? "The user cancelled the password input")
+    const values = answer.values ?? {}
+    if (fields.some((field) => (values[field] ?? "").length === 0))
+      throw new Error("The user submitted an empty value")
+    return values
   }
 
   async #ask(
@@ -201,26 +224,20 @@ export class RootRuntime {
       sessionId: this.sessionId,
       callId,
       signal,
-      prompter: new CallPrompter(
-        this.#host.broker,
-        this.#host.secrets,
-        this.sessionId,
-        callId,
-        signal,
-        allowUserCards,
-      ),
+      prompter: this.prompter(callId, signal, allowUserCards),
     }
   }
 
   prompter(callId: string, signal: AbortSignal, allowUserCards = true): CallPrompter {
-    return new CallPrompter(
-      this.#host.broker,
-      this.#host.secrets,
-      this.sessionId,
+    return new CallPrompter({
+      broker: this.#host.broker,
+      secrets: this.#host.secrets,
+      trust: this.#host.trust,
+      sessionId: this.sessionId,
       callId,
       signal,
       allowUserCards,
-    )
+    })
   }
 
   secretValues(): string[] {
@@ -251,6 +268,7 @@ export interface HostRuntime {
   readonly secrets: SecretStore
   readonly askpass: import("./transport/ssh/askpass-server").AskpassServer
   readonly serial: SerialAgents
+  readonly trust: TrustPolicy
   runtimeFor(agent: Agent): RootRuntime
   disposeSession(sessionId: string): Promise<void>
   disposeAll(): Promise<void>

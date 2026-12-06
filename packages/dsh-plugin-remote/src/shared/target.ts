@@ -147,6 +147,15 @@ export function normalizeTarget(target: RemoteTarget): RemoteTarget {
       secrets: [...target.secrets],
       ...(target.promptPattern === undefined ? {} : { promptPattern: target.promptPattern }),
       initCommands: [...target.initCommands],
+      ...(target.trust === undefined
+        ? {}
+        : {
+            trust: {
+              address: target.trust.address,
+              range: target.trust.range,
+              hostKeyAlias: target.trust.hostKeyAlias,
+            },
+          }),
     }
   }
   return {

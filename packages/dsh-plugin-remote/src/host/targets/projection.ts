@@ -25,7 +25,7 @@ type RemoteTargetsProjection = Omit<
 export const remoteTargetsProjection: RemoteTargetsProjection = {
   key: REMOTE_TARGETS_KEY,
   stateSchema: targetsViewSchema,
-  stateVersion: 3,
+  stateVersion: 4,
   init: () => EMPTY,
   apply: (state, event) => {
     const meta = targetMetaOf(event)

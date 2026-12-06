@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { classifyAskpassPrompt, promptLabel } from "../src/host/transport/ssh/askpass-prompt"
 import {
+  buildConfigQueryArgv,
   buildExecArgv,
   buildMasterArgv,
   buildProxyCommand,
@@ -9,6 +10,7 @@ import {
   buildSudoCommand,
   buildWriteScript,
 } from "../src/host/transport/ssh/command"
+import { parseSshConfigDump } from "../src/host/transport/ssh/config-dump"
 
 describe("askpass prompt classification", () => {
   it("recognizes the login password", () => {
@@ -125,6 +127,48 @@ describe("ssh command building", () => {
     )
   })
 
+  it("pins a trusted target to its checked address before the other options", () => {
+    const trusted = {
+      ...target,
+      trust: { address: "10.0.0.5", range: "10.0.0.0/8", hostKeyAlias: "example.com" },
+    }
+    expect(buildMasterArgv("ssh", trusted, "/tmp/a.sock", 600)).toEqual([
+      "ssh",
+      "-M",
+      "-N",
+      "-S",
+      "/tmp/a.sock",
+      "-o",
+      "ControlPersist=600",
+      "-o",
+      "HostName=10.0.0.5",
+      "-o",
+      "HostKeyAlias=example.com",
+      "-l",
+      "ops",
+      "-p",
+      "2222",
+      "-o",
+      "StrictHostKeyChecking=accept-new",
+      "example.com",
+    ])
+    expect(buildExecArgv("ssh", trusted, "/tmp/a.sock", "id")).toContain("HostName=10.0.0.5")
+  })
+
+  it("asks ssh for the effective config with the same arguments", () => {
+    expect(buildConfigQueryArgv("ssh", target)).toEqual([
+      "ssh",
+      "-G",
+      "-l",
+      "ops",
+      "-p",
+      "2222",
+      "-o",
+      "StrictHostKeyChecking=accept-new",
+      "example.com",
+    ])
+  })
+
   it("builds the sudo commands", () => {
     expect(buildSudoCommand("id", true)).toBe("LC_ALL=C sudo -n -- sh -c 'id'")
     expect(buildSudoCommand("id", false)).toBe("LC_ALL=C sudo -k -S -p '' -- sh -c 'id'")
@@ -139,5 +183,48 @@ describe("ssh command building", () => {
     expect(write).toContain("sha256sum -- '/etc/a'")
     expect(write).toContain("\"$current\" = 'abc123'")
     expect(write).toContain("mv -f")
+  })
+})
+
+describe("ssh -G output", () => {
+  it("reads the host name of a direct connection", () => {
+    expect(parseSshConfigDump("user ops\nhostname 10.0.0.5\nport 22\n")).toEqual({
+      hostName: "10.0.0.5",
+      hostKeyAlias: "10.0.0.5",
+      proxied: false,
+    })
+  })
+
+  it("keeps the HostKeyAlias the ssh config sets", () => {
+    expect(parseSshConfigDump("hostname 10.0.0.5\nhostkeyalias web1\n")).toEqual({
+      hostName: "10.0.0.5",
+      hostKeyAlias: "web1",
+      proxied: false,
+    })
+  })
+
+  it("marks a host that goes through ProxyJump or ProxyCommand", () => {
+    expect(parseSshConfigDump("hostname 10.0.0.5\nproxyjump bastion\n")).toEqual({
+      hostName: "10.0.0.5",
+      hostKeyAlias: "10.0.0.5",
+      proxied: true,
+    })
+    expect(parseSshConfigDump("hostname 10.0.0.5\nproxycommand nc %h %p\n")).toEqual({
+      hostName: "10.0.0.5",
+      hostKeyAlias: "10.0.0.5",
+      proxied: true,
+    })
+  })
+
+  it("treats a proxy set to none as a direct connection", () => {
+    expect(parseSshConfigDump("hostname 10.0.0.5\nproxycommand none\nproxyjump none\n")).toEqual({
+      hostName: "10.0.0.5",
+      hostKeyAlias: "10.0.0.5",
+      proxied: false,
+    })
+  })
+
+  it("fails without a host name", () => {
+    expect(() => parseSshConfigDump("user ops\n")).toThrow(/hostname/)
   })
 })

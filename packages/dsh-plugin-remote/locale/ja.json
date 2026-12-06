@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "リモート接続",
-    "description": "SSH ホストと、dsh-serial-agent の先にあるシリアルコンソールで、エージェントがコマンドの実行、ファイルの編集、対話シェルの操作をできるようにします。接続先は一つずつ承認し、パスワードは伏せ字のカードに入力するので、モデルには見えません。"
+    "description": "SSH ホストと、dsh-serial-agent の先にあるシリアルコンソールで、エージェントがコマンドの実行、ファイルの編集、対話シェルの操作をできるようにします。接続先は一つずつ承認し、パスワードは伏せ字のカードに入力するので、モデルには見えません。信頼する IP の範囲にあるホストは、承認カードなしで登録できます。"
   },
   "title.remote_target_add": "接続先を追加",
   "title.remote_target_list": "接続先の一覧",
@@ -32,6 +32,7 @@
   "card.secret.title": "パスワードを入力",
   "card.secret.submit": "送信",
   "card.secret.retry": "前の値は拒否されました。もう一度入力してください。",
+  "card.secret.trustedDetail": "このホストは信頼する範囲にあるので、承認なしで登録します。パスワードをここに入力してください。入力した値はモデルには渡りません。",
   "card.reason": "却下の理由（モデルに伝えます）",
   "card.cancel": "キャンセル",
   "label.host": "ホスト",
@@ -42,6 +43,7 @@
   "label.options": "SSH オプション",
   "label.initCommands": "接続直後のコマンド",
   "label.none": "なし",
+  "label.trustedRange": "信頼する範囲",
   "label.fingerprint": "フィンガープリント",
   "label.algorithm": "鍵の種類",
   "label.hostKeyHost": "ホスト鍵の宛先",
@@ -70,5 +72,26 @@
   "summary.path": "パス",
   "summary.target": "接続先",
   "summary.session": "セッション",
-  "error.answer": "ホストが回答を拒否しました: {message}"
+  "error.answer": "ホストが回答を拒否しました: {message}",
+  "settings.nav": "リモート接続",
+  "settings.title": "信頼する宛先",
+  "settings.description": "ここに入れた IP アドレスか CIDR の範囲にある SSH ホストは、承認カードなしで登録します。エージェントは確認なしでそのホストに接続し、操作できます。",
+  "settings.noteHostKey": "初めてのホスト鍵は確認なしで受け入れます。ホスト鍵が変わっていたときは、これまでどおり接続を拒否します。",
+  "settings.notePasswords": "パスワードが必要なときは、これまでどおり入力カードを出します。",
+  "settings.noteCard": "踏み台を経由する宛先、ProxyJump や ProxyCommand を通るホスト、シリアル接続の宛先には、範囲内でも承認カードを出します。",
+  "settings.loading": "設定を読み込んでいます…",
+  "settings.listTitle": "信頼する範囲",
+  "settings.empty": "まだ範囲がありません。すべての宛先で承認カードを出します。",
+  "settings.remove": "削除",
+  "settings.removeLabel": "{entry} を削除",
+  "settings.inputLabel": "追加する IP アドレスか CIDR",
+  "settings.inputHint": "例: 10.0.0.0/8、192.168.1.10、fd00::/8。変更はすぐに反映されます。範囲を削除しても、登録済みのターゲットは残ります。",
+  "settings.add": "追加",
+  "settings.problem.empty": "IP アドレスか CIDR を入力してください。",
+  "settings.problem.address": "IPv4 か IPv6 のアドレス、または 10.0.0.0/8 のような CIDR を入力してください。",
+  "settings.problem.prefix": "/ のあとの数は、IPv4 なら 0〜32、IPv6 なら 0〜128 にしてください。",
+  "settings.problem.duplicate": "この宛先はもう一覧にあります。",
+  "settings.readOnly": "この設定は読み取り専用です。",
+  "settings.writeError": "ホストが変更を受け付けませんでした。もう一度試してください。",
+  "settings.unavailable": "この設定は使えません。"
 }

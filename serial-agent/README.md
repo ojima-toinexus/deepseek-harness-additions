@@ -85,6 +85,42 @@ common USB serial drivers on macOS. The default `logFile` is
 `/var/log`. Set `logFile` to another path the user can write, such as
 `/Users/me/Library/Logs/dsh-serial-agent.log`.
 
+## Install on macOS with Home Manager
+
+Use this module when Home Manager manages the Mac without nix-darwin.
+
+```nix
+{
+  inputs = {
+    home-manager.url = "github:nix-community/home-manager";
+    my-dsh-plugins = {
+      url = "github:1outres/my-dsh-plugins";
+      inputs.home-manager.follows = "home-manager";
+    };
+  };
+
+  outputs = { home-manager, my-dsh-plugins, ... }: {
+    homeConfigurations.me = home-manager.lib.homeManagerConfiguration {
+      modules = [
+        my-dsh-plugins.homeModules.dsh-serial-agent
+        {
+          services.dsh-serial-agent = {
+            enable = true;
+            settings.server = "wss://dsh.example.net/remote-serial/agent";
+          };
+        }
+      ];
+    };
+  };
+}
+```
+
+The module installs a launchd agent for the user, with the same options as
+the nix-darwin module. The default `logFile` is
+`~/Library/Logs/dsh-serial-agent.log`. The module works only on macOS. On
+Linux use the NixOS module, which sets up the `dialout` group and the device
+rules. The `home-manager` input of this flake is used only by the checks.
+
 ## Run without installing
 
 ```sh
@@ -201,7 +237,8 @@ dsh-serial-agent pubkey --identity /var/lib/dsh-serial-agent/identity
   driver, add its module to `kernelModules` and its group to `deviceAllow`, or
   restart the service after plugging the adapter.
 - **busy**: another program holds the device. The agent opens with exclusive
-  access (`TIOCEXCL`), so close the terminal program and retry.
+  access (`TIOCEXCL` and an exclusive `flock`), so close the terminal program
+  and retry.
 - **The gateway closes with 4403**: the public key is not in `serialAgents`.
   Run `pubkey` again and compare the value.
 - **The gateway closes with 4401**: the signature or the protocol number did

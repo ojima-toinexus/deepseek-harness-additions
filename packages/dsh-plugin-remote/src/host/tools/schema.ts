@@ -27,6 +27,15 @@ const sshTargetValueSchema = {
     secrets: { type: "array", required: true, items: { type: "string" } },
     promptPattern: { type: "string" },
     initCommands: { type: "array", required: true, items: { type: "string" } },
+    trust: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        address: { type: "string", required: true },
+        range: { type: "string", required: true },
+        hostKeyAlias: { type: "string", required: true },
+      },
+    },
   },
 } satisfies ValueSchemaSpec
 

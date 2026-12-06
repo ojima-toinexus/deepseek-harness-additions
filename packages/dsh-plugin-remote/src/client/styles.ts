@@ -144,4 +144,86 @@ export const REMOTE_CSS = `
   cursor: pointer;
   color: var(--dsw-alias-label-secondary);
 }
+[data-remote-plugin] .remote-settings {
+  max-width: 680px;
+  padding: 4px 0 32px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+[data-remote-plugin] .remote-settings-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+[data-remote-plugin] .remote-settings-intro {
+  margin: 8px 0 0;
+  color: var(--dsw-alias-label-secondary);
+}
+[data-remote-plugin] .remote-settings-notes {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+}
+[data-remote-plugin] .remote-settings-group {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+[data-remote-plugin] .remote-settings-group-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-remote-plugin] .remote-settings-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+}
+[data-remote-plugin] .remote-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 12px;
+}
+[data-remote-plugin] .remote-settings-row + .remote-settings-row {
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+[data-remote-plugin] .remote-settings-entry {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--dsw-font-family-mono, ui-monospace, monospace);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+[data-remote-plugin] .remote-settings-add {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+[data-remote-plugin] .remote-settings-label {
+  font-weight: 600;
+}
+[data-remote-plugin] .remote-settings-add-row {
+  display: flex;
+  gap: 8px;
+}
+[data-remote-plugin] .remote-settings-add-row .remote-input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--dsw-font-family-mono, ui-monospace, monospace);
+}
+[data-remote-plugin] .remote-settings-hint {
+  margin: 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+[data-remote-plugin] .remote-settings-muted {
+  margin: 10px 0 0;
+  color: var(--dsw-alias-label-tertiary);
+}
 `

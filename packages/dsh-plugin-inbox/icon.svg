@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Inbox</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#4338CA"/>
+  <path d="M19 16h26l6 20v10a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V36z" fill="#FFFFFF" fill-opacity="0.95"/>
+  <path d="M13 36h11l3 5h10l3-5h11" stroke="#4338CA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 26l5 5 9-10" stroke="#4338CA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

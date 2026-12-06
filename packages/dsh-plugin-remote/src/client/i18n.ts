@@ -31,6 +31,8 @@ export const en: Record<string, string> = {
   "card.secret.title": "Enter a password",
   "card.secret.submit": "Send",
   "card.secret.retry": "The previous value was refused. Enter it again.",
+  "card.secret.trustedDetail":
+    "This host is in a trusted range, so it is registered without approval. Enter its passwords here. The model never sees these values.",
   "card.reason": "Reason (sent to the model when you reject)",
   "card.cancel": "Cancel",
   "label.host": "Host",
@@ -41,6 +43,7 @@ export const en: Record<string, string> = {
   "label.options": "SSH options",
   "label.initCommands": "Opening commands",
   "label.none": "none",
+  "label.trustedRange": "Trusted range",
   "label.fingerprint": "Fingerprint",
   "label.algorithm": "Key type",
   "label.hostKeyHost": "Host key for",
@@ -70,6 +73,31 @@ export const en: Record<string, string> = {
   "summary.target": "Target",
   "summary.session": "Session",
   "error.answer": "The Host refused the answer: {message}",
+  "settings.nav": "Remote hosts",
+  "settings.title": "Trusted destinations",
+  "settings.description":
+    "SSH hosts in these IP addresses or CIDR blocks are registered without the approval card. The agent can then connect to them and work on them without asking you.",
+  "settings.noteHostKey":
+    "A new host key is accepted without asking. A changed host key is still refused.",
+  "settings.notePasswords": "When a password is needed, the password card still appears.",
+  "settings.noteCard":
+    "Targets behind a jump host, hosts that go through ProxyJump or ProxyCommand, and serial targets always show the approval card.",
+  "settings.loading": "Loading configuration…",
+  "settings.listTitle": "Trusted ranges",
+  "settings.empty": "No ranges yet. Every target shows the approval card.",
+  "settings.remove": "Remove",
+  "settings.removeLabel": "Remove {entry}",
+  "settings.inputLabel": "IP address or CIDR block to add",
+  "settings.inputHint":
+    "For example 10.0.0.0/8, 192.168.1.10, or fd00::/8. Changes apply at once. Targets that are already registered stay when you remove a range.",
+  "settings.add": "Add",
+  "settings.problem.empty": "Enter an IP address or a CIDR block.",
+  "settings.problem.address": "Enter an IPv4 or IPv6 address, or a CIDR block such as 10.0.0.0/8.",
+  "settings.problem.prefix": "The number after / must be 0 to 32 for IPv4, or 0 to 128 for IPv6.",
+  "settings.problem.duplicate": "This entry is already in the list.",
+  "settings.readOnly": "This configuration is read-only.",
+  "settings.writeError": "The Host refused the change. Try again.",
+  "settings.unavailable": "This configuration is not available.",
 }
 
 export const ja: Record<string, string> = {
@@ -105,6 +133,8 @@ export const ja: Record<string, string> = {
   "card.secret.title": "パスワードを入力",
   "card.secret.submit": "送信",
   "card.secret.retry": "前の値は拒否されました。もう一度入力してください。",
+  "card.secret.trustedDetail":
+    "このホストは信頼する範囲にあるので、承認なしで登録します。パスワードをここに入力してください。入力した値はモデルには渡りません。",
   "card.reason": "却下の理由（モデルに伝えます）",
   "card.cancel": "キャンセル",
   "label.host": "ホスト",
@@ -115,6 +145,7 @@ export const ja: Record<string, string> = {
   "label.options": "SSH オプション",
   "label.initCommands": "接続直後のコマンド",
   "label.none": "なし",
+  "label.trustedRange": "信頼する範囲",
   "label.fingerprint": "フィンガープリント",
   "label.algorithm": "鍵の種類",
   "label.hostKeyHost": "ホスト鍵の宛先",
@@ -144,6 +175,32 @@ export const ja: Record<string, string> = {
   "summary.target": "接続先",
   "summary.session": "セッション",
   "error.answer": "ホストが回答を拒否しました: {message}",
+  "settings.nav": "リモート接続",
+  "settings.title": "信頼する宛先",
+  "settings.description":
+    "ここに入れた IP アドレスか CIDR の範囲にある SSH ホストは、承認カードなしで登録します。エージェントは確認なしでそのホストに接続し、操作できます。",
+  "settings.noteHostKey":
+    "初めてのホスト鍵は確認なしで受け入れます。ホスト鍵が変わっていたときは、これまでどおり接続を拒否します。",
+  "settings.notePasswords": "パスワードが必要なときは、これまでどおり入力カードを出します。",
+  "settings.noteCard":
+    "踏み台を経由する宛先、ProxyJump や ProxyCommand を通るホスト、シリアル接続の宛先には、範囲内でも承認カードを出します。",
+  "settings.loading": "設定を読み込んでいます…",
+  "settings.listTitle": "信頼する範囲",
+  "settings.empty": "まだ範囲がありません。すべての宛先で承認カードを出します。",
+  "settings.remove": "削除",
+  "settings.removeLabel": "{entry} を削除",
+  "settings.inputLabel": "追加する IP アドレスか CIDR",
+  "settings.inputHint":
+    "例: 10.0.0.0/8、192.168.1.10、fd00::/8。変更はすぐに反映されます。範囲を削除しても、登録済みのターゲットは残ります。",
+  "settings.add": "追加",
+  "settings.problem.empty": "IP アドレスか CIDR を入力してください。",
+  "settings.problem.address":
+    "IPv4 か IPv6 のアドレス、または 10.0.0.0/8 のような CIDR を入力してください。",
+  "settings.problem.prefix": "/ のあとの数は、IPv4 なら 0〜32、IPv6 なら 0〜128 にしてください。",
+  "settings.problem.duplicate": "この宛先はもう一覧にあります。",
+  "settings.readOnly": "この設定は読み取り専用です。",
+  "settings.writeError": "ホストが変更を受け付けませんでした。もう一度試してください。",
+  "settings.unavailable": "この設定は使えません。",
 }
 
 export const zh: Record<string, string> = {
@@ -177,6 +234,8 @@ export const zh: Record<string, string> = {
   "card.secret.title": "输入密码",
   "card.secret.submit": "发送",
   "card.secret.retry": "上一次的值被拒绝了，请重新输入。",
+  "card.secret.trustedDetail":
+    "该主机位于信任的范围内，因此无需批准即可注册。请在这里输入密码。模型不会看到这些值。",
   "card.reason": "拒绝理由（会告诉模型）",
   "card.cancel": "取消",
   "label.host": "主机",
@@ -187,6 +246,7 @@ export const zh: Record<string, string> = {
   "label.options": "SSH 选项",
   "label.initCommands": "连接后执行的命令",
   "label.none": "无",
+  "label.trustedRange": "信任的范围",
   "label.fingerprint": "指纹",
   "label.algorithm": "密钥类型",
   "label.hostKeyHost": "主机密钥属于",
@@ -216,4 +276,28 @@ export const zh: Record<string, string> = {
   "summary.target": "目标",
   "summary.session": "会话",
   "error.answer": "主机拒绝了回答：{message}",
+  "settings.nav": "远程连接",
+  "settings.title": "信任的目标",
+  "settings.description":
+    "位于这些 IP 地址或 CIDR 范围内的 SSH 主机无需批准卡片即可注册。之后代理可以直接连接并操作这些主机，不再询问你。",
+  "settings.noteHostKey": "新的主机密钥会自动接受。主机密钥发生变化时仍会拒绝连接。",
+  "settings.notePasswords": "需要密码时，仍会显示密码输入卡片。",
+  "settings.noteCard":
+    "经过跳板机的目标、通过 ProxyJump 或 ProxyCommand 的主机，以及串口目标，始终显示批准卡片。",
+  "settings.loading": "正在加载配置…",
+  "settings.listTitle": "信任的范围",
+  "settings.empty": "还没有范围。所有目标都会显示批准卡片。",
+  "settings.remove": "删除",
+  "settings.removeLabel": "删除 {entry}",
+  "settings.inputLabel": "要添加的 IP 地址或 CIDR",
+  "settings.inputHint":
+    "例如 10.0.0.0/8、192.168.1.10 或 fd00::/8。更改会立即生效。删除范围后，已注册的目标仍会保留。",
+  "settings.add": "添加",
+  "settings.problem.empty": "请输入 IP 地址或 CIDR。",
+  "settings.problem.address": "请输入 IPv4 或 IPv6 地址，或类似 10.0.0.0/8 的 CIDR。",
+  "settings.problem.prefix": "/ 后面的数字：IPv4 为 0 到 32，IPv6 为 0 到 128。",
+  "settings.problem.duplicate": "该条目已在列表中。",
+  "settings.readOnly": "此配置为只读。",
+  "settings.writeError": "主机拒绝了此更改，请重试。",
+  "settings.unavailable": "此配置不可用。",
 }

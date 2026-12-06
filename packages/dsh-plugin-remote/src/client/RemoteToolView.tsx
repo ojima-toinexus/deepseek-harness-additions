@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useState, useSyncExternalStore } from "react"
 import type { RemoteHostKey, RemotePromptAnswer, RemotePromptRequest } from "../shared/types"
+import { summaryTargetOf } from "./prompt-target"
 import { TargetSummary } from "./TargetSummary"
 import type { ContentBlock, PromptBridge, ToolCallBlock, ToolCallProps, Translate } from "./types"
 
@@ -94,6 +95,7 @@ function PromptCard({ prompt, bridge, t }: PromptCardProps): React.JSX.Element {
     })
   }
 
+  const summaryTarget = summaryTargetOf(prompt)
   const title =
     prompt.kind === "register"
       ? t("card.register.title")
@@ -113,10 +115,14 @@ function PromptCard({ prompt, bridge, t }: PromptCardProps): React.JSX.Element {
       {prompt.detail !== undefined && prompt.kind !== "register" ? (
         <div className="remote-summary">{prompt.detail}</div>
       ) : null}
-      {prompt.kind === "register" && prompt.target !== undefined ? (
+      {summaryTarget !== undefined ? (
         <>
-          <div className="remote-summary">{t("card.register.detail")}</div>
-          <TargetSummary target={prompt.target} t={t} />
+          <div className="remote-summary">
+            {prompt.kind === "register"
+              ? t("card.register.detail")
+              : t("card.secret.trustedDetail")}
+          </div>
+          <TargetSummary target={summaryTarget} t={t} />
         </>
       ) : null}
       {prompt.kind === "hostkey" ? <HostKeySummary hostKey={prompt.hostKey} t={t} /> : null}

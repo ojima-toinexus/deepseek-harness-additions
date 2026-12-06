@@ -5,14 +5,27 @@ export interface SshCommandTarget {
   user?: string
   port?: number
   sshOptions: string[]
+  trust?: { address: string; hostKeyAlias: string }
 }
 
 function connectionArgs(target: SshCommandTarget): string[] {
   return [
+    ...(target.trust === undefined
+      ? []
+      : [
+          "-o",
+          `HostName=${target.trust.address}`,
+          "-o",
+          `HostKeyAlias=${target.trust.hostKeyAlias}`,
+        ]),
     ...(target.user === undefined ? [] : ["-l", target.user]),
     ...(target.port === undefined ? [] : ["-p", String(target.port)]),
     ...target.sshOptions.flatMap((option) => ["-o", option]),
   ]
+}
+
+export function buildConfigQueryArgv(sshPath: string, target: SshCommandTarget): string[] {
+  return [sshPath, "-G", ...connectionArgs(target), target.host]
 }
 
 /** Command that opens and holds one target's ControlMaster. */

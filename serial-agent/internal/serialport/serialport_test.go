@@ -4,7 +4,6 @@ package serialport
 
 import (
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -14,6 +13,8 @@ import (
 
 	"github.com/creack/pty"
 	"golang.org/x/sys/unix"
+
+	"github.com/1outres/my-dsh-plugins/serial-agent/internal/ptytest"
 )
 
 type testPty struct {
@@ -270,14 +271,7 @@ func TestReadAndWriteUseTheDevice(t *testing.T) {
 	if _, err := open.Write([]byte("world")); err != nil {
 		t.Fatalf("Write: %v", err)
 	}
-	if err := device.master.SetReadDeadline(time.Now().Add(2 * time.Second)); err != nil {
-		t.Fatalf("set read deadline: %v", err)
-	}
-	buffer := make([]byte, 5)
-	if _, err := io.ReadFull(device.master, buffer); err != nil {
-		t.Fatalf("read from the pseudo terminal: %v", err)
-	}
-	if string(buffer) != "world" {
+	if buffer := ptytest.ReadFull(t, device.master, 5, 2*time.Second); string(buffer) != "world" {
 		t.Fatalf("pseudo terminal received %q, want %q", buffer, "world")
 	}
 }

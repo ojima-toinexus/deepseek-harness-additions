@@ -22,6 +22,13 @@ export interface SshTarget extends TargetBase {
   port?: number
   jump?: string
   sshOptions: string[]
+  trust?: SshTrust
+}
+
+export interface SshTrust {
+  address: string
+  range: string
+  hostKeyAlias: string
 }
 
 export type SerialParity = "none" | "even" | "odd"
