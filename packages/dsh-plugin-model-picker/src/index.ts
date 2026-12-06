@@ -1,5 +1,7 @@
-import type { Context } from "@deepseek-ai/cordis"
+import type { Context, Volatile } from "@deepseek-ai/cordis"
 import z from "@deepseek-ai/schemastery"
+
+import { installCliff } from "./cliff-host"
 
 /** One provider/model pair. Ids may contain `/`, so the pair is never joined. */
 const ModelRef = z.object({
@@ -7,12 +9,13 @@ const ModelRef = z.object({
   model: z.string(),
 })
 
-/**
- * Settings schema. The field is volatile so the browser half can write it
- * through the profile patch with `configForms`; the picker's star buttons are
- * the only editor.
- */
+/** The picker edits both fields through the live profile settings. */
 export const Config = z.object({
+  cliffAutoCompaction: z
+    .boolean()
+    .default(false)
+    .description("Use Cliff Auto Compaction for all sessions.")
+    .volatile(),
   favorites: z
     .array(ModelRef)
     .default([])
@@ -24,12 +27,12 @@ interface SettingsLike {
   configure(presentation: { auto?: boolean }, owner?: unknown): () => void
 }
 
-/**
- * Host half. It owns no runtime behavior: the browser half renders the picker
- * and edits `favorites` from it. This half declares the schema and tells
- * Settings not to generate a page for it.
- */
-export function apply(ctx: Context): void {
+/** Install the session hooks and keep the settings controls in the picker. */
+export function apply(
+  ctx: Context,
+  config: { readonly cliffAutoCompaction: Volatile<boolean> },
+): void {
+  ctx.inject(["tokenMeter"], (scope) => installCliff(scope, () => config.cliffAutoCompaction.get()))
   ctx.inject(["settings"], (child) => {
     const settings = (child as Context & { settings: SettingsLike }).settings
     child.effect(

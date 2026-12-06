@@ -27,6 +27,10 @@ export const en: Record<string, string> = {
   "error.favorites": "Favorites could not be saved.",
   "warning.groupLoad": "{name} failed to load: {message}",
   retry: "Retry",
+  "cliff.label": "Cliff Auto Compaction (all sessions)",
+  "cliff.description":
+    "Automatically shorten older tool output in long conversations. Applies to every session in this profile.",
+  "cliff.failed": "Could not save the Cliff Auto Compaction setting.",
   "team.label": "Enable agent teamwork",
   "team.description":
     "Coordinate work and progress across agents with a shared task board for better results on complex tasks, with correspondingly higher token costs.",
@@ -68,6 +72,10 @@ export const ja: Record<string, string> = {
   "error.favorites": "お気に入りを保存できませんでした。",
   "warning.groupLoad": "{name} を読み込めませんでした: {message}",
   retry: "再試行",
+  "cliff.label": "Cliff Auto Compaction（全セッション）",
+  "cliff.description":
+    "長い会話の古いツール出力を自動で圧縮します。この設定は全セッションに適用されます。",
+  "cliff.failed": "Cliff Auto Compaction の設定を保存できませんでした。",
   "team.label": "エージェント連携を有効にする",
   "team.description":
     "共有タスクボードで複数のエージェントの分担と進捗を調整します。複雑なタスクでより良い結果が得られますが、その分トークンのコストも高くなります。",

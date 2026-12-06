@@ -47,6 +47,13 @@ it.
   first, inside the menu, because the shared task tools and the team
   instructions leave every later request. The question takes the focus on
   Cancel, and `Tab` moves to Disable.
+- **Cliff Auto Compaction (all sessions)** applies one saved switch to every
+  existing and new session in this profile. It defaults to off. When enabled,
+  the agent checks before each model request and compacts at half the model's
+  context window or 200,000 tokens, whichever comes first. It keeps the initial
+  task and the three most recent assistant steps in full. Older long tool
+  results are omitted from the model context. The original session log is
+  retained. Switching it off stops future Cliff compactions.
 
 Each row shows a check for the current model, the model name, and the model
 id when it differs from the name.
@@ -58,9 +65,9 @@ id when it differs from the name.
 | `Home` `End`            | First or last model                                |
 | `Enter`                 | Select the highlighted model                       |
 | `Ctrl+D` / `⌘D`         | Add or remove the highlighted model from favorites |
-| `Tab`                   | Search → Effort row → teamwork controls → search   |
+| `Tab`                   | Search → Effort → teamwork → Cliff → search        |
 | `←` `→` (Effort row)    | Choose a level; `Enter` sets it                    |
-| `Space` (switch)        | Turn agent teamwork on or off                      |
+| `Space` (switch)        | Toggle the focused switch                          |
 | `Shift+Tab` (in search) | Close                                              |
 | `Esc`                   | Close and return focus to the model button         |
 

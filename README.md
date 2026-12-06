@@ -4,6 +4,37 @@ Personal plugins for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-
 Every plugin is its own npm package and its own bundle, so you can install one
 plugin or all of them.
 
+## Harness additions in this branch
+
+The model picker includes a profile-wide **Cliff Auto Compaction** switch. From
+this checkout, build and link the model picker to use the switch.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+dsh plugin add "link:$PWD/packages/dsh-plugin-model-picker"
+```
+
+If the whole bundle is already linked to this checkout, building it also
+updates the picker. See the [model picker guide](packages/dsh-plugin-model-picker/README.md).
+
+To install 13 academic skills on macOS or Linux, run the following command with
+Python 3 and Git. Omit `--project .` for a user-wide installation only.
+
+```sh
+python3 scripts/install-academic-skills.py --project .
+```
+
+The installer fetches pinned revisions of
+[voidful/academic-skills](https://github.com/voidful/academic-skills/tree/71e9c42c60636602e87985f4306d134a3b63809e)
+(MIT) and
+[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills/tree/97ae9e7961b6efd1faf6b3b9161c8460fa3dccd0)
+(CC BY-NC 4.0). It keeps their original files under the Harness home
+(`~/.dsh` by default), registers the skill directories, and can be run again.
+In the composer, try `/paper-reading`, `/deep-research`, or `/academic-paper`.
+
+## Upstream packages
+
 Install a single plugin:
 
 ```sh
