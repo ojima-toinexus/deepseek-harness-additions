@@ -13,12 +13,17 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
+    "codex:login": "node scripts/codex-login.mjs",
     "new-plugin": "node scripts/new-plugin.mjs",
     "release": "pnpm build && pnpm -r publish --access public"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.5",
     "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/dsh-authorization": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-credentials-local": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm-pi-ai": "0.2.2-rc.5",
     "@types/node": "^24.19.2",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",

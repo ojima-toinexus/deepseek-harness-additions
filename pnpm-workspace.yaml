@@ -22,3 +22,4 @@ onlyBuiltDependencies:
 
 allowBuilds:
   esbuild: true
+  protobufjs: false

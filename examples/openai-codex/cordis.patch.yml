@@ -1,0 +1,6 @@
+- id: llm-pi-ai
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      openai-codex:
+        displayName: OpenAI Codex

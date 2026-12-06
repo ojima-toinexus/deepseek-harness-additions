@@ -33,6 +33,27 @@ The installer fetches pinned revisions of
 (`~/.dsh` by default), registers the skill directories, and can be run again.
 In the composer, try `/paper-reading`, `/deep-research`, or `/academic-paper`.
 
+## Use Codex models in Harness
+
+Enable the built-in `openai-codex` provider in the web profile. Add the row
+from the [Codex profile example](examples/openai-codex/cordis.patch.yml) to
+`$DSH_HOME/profiles/web/cordis.patch.yml` (`DSH_HOME` defaults to `~/.dsh`).
+If your profile already configures `llm-pi-ai`, add only the `openai-codex`
+entry to its existing `config.providers` map.
+
+In this checkout, run the following as the same user and with the same
+`DSH_HOME` as the Harness server.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm codex:login
+```
+
+Open the URL printed in your terminal and complete the browser sign-in. Harness
+stores and refreshes the grant in its local credential store. In the composer,
+select **OpenAI Codex** and a model available to your account. Restart Harness
+if the provider does not appear after updating the profile.
+
 ## Upstream packages
 
 Install a single plugin:
