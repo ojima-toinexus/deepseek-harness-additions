@@ -67,8 +67,7 @@ export function apply(ctx: ClientContext): void {
     }
   }, "model-picker: stylesheet")
 
-  const form = ctx.configForms.get<ModelPickerConfig>(CONFIG_NAMESPACE)
-  const favorites = createFavoritesStore(form)
+  const favorites = createFavoritesStore(ctx.configForms.get<ModelPickerConfig>(CONFIG_NAMESPACE))
   const recent = createRecentStore(browserStorage(), storageEvents())
   const efforts = createEffortStore(browserStorage(), storageEvents())
   ctx.effect(() => favorites.connect(), "model-picker: favorites")
@@ -102,7 +101,6 @@ export function apply(ctx: ClientContext): void {
                 },
                 select: (selection: ModelSelection) =>
                   available ? directory.select(selection) : Promise.resolve(undefined),
-                cliffForm: form,
                 favorites,
                 recent,
                 efforts,

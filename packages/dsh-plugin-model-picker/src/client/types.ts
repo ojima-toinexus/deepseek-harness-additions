@@ -92,7 +92,6 @@ export interface SessionsService {
 
 /** Values persisted in the plugin's settings entry. */
 export interface ModelPickerConfig {
-  cliffAutoCompaction?: boolean
   /** Favorite models, shown first in the picker. */
   favorites: ModelRef[]
 }

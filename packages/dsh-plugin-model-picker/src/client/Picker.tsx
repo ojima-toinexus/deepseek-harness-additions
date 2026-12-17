@@ -13,7 +13,6 @@ import {
   useSyncExternalStore,
 } from "react"
 import { createPortal } from "react-dom"
-import { CliffRow } from "./CliffRow"
 import { refKey } from "./config"
 import type { EffortStore } from "./efforts"
 import type { FavoritesStore } from "./favorites"
@@ -45,9 +44,7 @@ import type { RecentStore } from "./recent"
 import { TeamRow } from "./TeamRow"
 import type { ModelSelectionProjection, TeamModeProjection, TeamModeStore } from "./team"
 import type {
-  ConfigForm,
   ModelDirectoryState,
-  ModelPickerConfig,
   ModelRef,
   ModelSelection,
   Observable,
@@ -67,7 +64,6 @@ export interface PickerProps {
   load: () => void
   /** Submit a complete selection; undefined when the Session cannot select. */
   select: (selection: ModelSelection) => Promise<RemoteResult<void> | undefined>
-  cliffForm?: ConfigForm<ModelPickerConfig>
   favorites: FavoritesStore
   recent: RecentStore
   /** The level last used with each model, restored when switching back. */
@@ -1002,8 +998,8 @@ export function ModelPicker(props: PickerProps) {
                 </div>
               </fieldset>
             )}
-            <div ref={teamRef} className="dsh-mp-team-section">
-              {team !== undefined && sessionId !== undefined && useProjection !== undefined && (
+            {team !== undefined && sessionId !== undefined && useProjection !== undefined && (
+              <div ref={teamRef} className="dsh-mp-team-section">
                 <TeamSection
                   sessionId={sessionId}
                   team={team}
@@ -1015,16 +1011,8 @@ export function ModelPicker(props: PickerProps) {
                   onKeyDown={onTeamKeyDown}
                   t={t}
                 />
-              )}
-              {props.cliffForm && (
-                <CliffRow
-                  form={props.cliffForm}
-                  t={t}
-                  reportFailure={showToast}
-                  onKeyDown={onTeamKeyDown}
-                />
-              )}
-            </div>
+              </div>
+            )}
           </div>,
           document.body,
         )}

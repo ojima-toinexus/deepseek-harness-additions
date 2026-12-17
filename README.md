@@ -6,17 +6,15 @@ plugin or all of them.
 
 ## Harness additions in this branch
 
-The model picker includes a profile-wide **Cliff Auto Compaction** switch. From
-this checkout, build and link the model picker to use the switch.
+Select [Freehand](packages/dsh-plugin-freehand/README.md) in the new-session
+menu to let the model edit its working context in `transcript.json`. The Web UI
+keeps the original conversation. Freehand uses Bash and a tools bridge.
+Automatic compaction is off. Use `/compact` for a manual summary.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm build
-dsh plugin add "link:$PWD/packages/dsh-plugin-model-picker"
-```
-
-If the whole bundle is already linked to this checkout, building it also
-updates the picker. See the [model picker guide](packages/dsh-plugin-model-picker/README.md).
+To make Freehand the default for new sessions, choose it in the Web UI's
+agent preset settings. If [Mode memory](packages/dsh-plugin-mode-memory/README.md)
+has saved a different preset for a project, select Freehand once in that
+project as well.
 
 To install 13 academic skills on macOS or Linux, run the following command with
 Python 3 and Git. Omit `--project .` for a user-wide installation only.

@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { constants } from "node:fs"
 import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises"
-import { createRequire } from "node:module"
 import { basename, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { build, context } from "esbuild"
@@ -56,16 +55,6 @@ async function buildHostEntry(name, entry, outDir) {
   const options = {
     entryPoints: [entry],
     outfile: join(outDir, `${script}.js`),
-    // The native compaction transaction is exported as TypeScript source.
-    // Bundle those two entries; leave Harness services on the host runtime.
-    ...(name === "dsh-plugin-model-picker" && {
-      alias: Object.fromEntries(
-        ["region", "summarizer"].map((entry) => {
-          const spec = `@deepseek-ai/dsh-compaction-basic/src/${entry}.ts`
-          return [spec, createRequire(join(packagesRoot, name, "package.json")).resolve(spec)]
-        }),
-      ),
-    }),
     bundle: true,
     packages: "external",
     format: "esm",
