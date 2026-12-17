@@ -63,10 +63,13 @@ export interface WorkspacesPort {
   pathOf(workspaceId: string): ProjectPath | undefined
 }
 
+/** Coarse product classification of a Session (`@deepseek-ai/dsh-session`). */
+export type SessionOrigin = "subagent" | "side" | "rewind"
+
 /** The header facts of a live Session that decide whether a selection is remembered. */
 export interface SessionFacts {
   readonly cwd?: string
-  readonly origin?: "subagent"
+  readonly origin?: SessionOrigin
 }
 
 export interface SessionsPort {

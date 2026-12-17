@@ -5,39 +5,43 @@
 # either this bundle or a plugin's own bundle for a given plugin, never both.
 - insert:
     - id: background
-      name: "@1outres/dsh-plugin-background"
+      name: "@loutres/dsh-plugin-background"
     - id: notify
-      name: "@1outres/dsh-plugin-notify"
+      name: "@loutres/dsh-plugin-notify"
     - id: claude-subscription
-      name: "@1outres/dsh-plugin-claude-subscription"
+      name: "@loutres/dsh-plugin-claude-subscription"
     - id: claude-usage
-      name: "@1outres/dsh-plugin-claude-usage"
+      name: "@loutres/dsh-plugin-claude-usage"
     - id: model-picker
-      name: "@1outres/dsh-plugin-model-picker"
+      name: "@loutres/dsh-plugin-model-picker"
     - id: edit-message
-      name: "@1outres/dsh-plugin-edit-message"
+      name: "@loutres/dsh-plugin-edit-message"
     - id: scratchpad
-      name: "@1outres/dsh-plugin-scratchpad"
+      name: "@loutres/dsh-plugin-scratchpad"
     - id: mobile
-      name: "@1outres/dsh-plugin-mobile"
+      name: "@loutres/dsh-plugin-mobile"
     - id: remote
-      name: "@1outres/dsh-plugin-remote"
+      name: "@loutres/dsh-plugin-remote"
     - id: playwright
-      name: "@1outres/dsh-plugin-playwright"
+      name: "@loutres/dsh-plugin-playwright"
     - id: mode-memory
-      name: "@1outres/dsh-plugin-mode-memory"
+      name: "@loutres/dsh-plugin-mode-memory"
     - id: daily-workspace
-      name: "@1outres/dsh-plugin-daily-workspace"
+      name: "@loutres/dsh-plugin-daily-workspace"
     - id: exa
-      name: "@1outres/dsh-plugin-exa"
+      name: "@loutres/dsh-plugin-exa"
     - id: restart
-      name: "@1outres/dsh-plugin-restart"
+      name: "@loutres/dsh-plugin-restart"
     - id: advisor
-      name: "@1outres/dsh-plugin-advisor"
+      name: "@loutres/dsh-plugin-advisor"
     - id: task-board
-      name: "@1outres/dsh-plugin-task-board"
+      name: "@loutres/dsh-plugin-task-board"
     - id: inbox
-      name: "@1outres/dsh-plugin-inbox"
+      name: "@loutres/dsh-plugin-inbox"
+    - id: workspace-picker
+      name: "@loutres/dsh-plugin-workspace-picker"
+    - id: freehand
+      name: "@loutres/dsh-plugin-freehand"
 
 # An override replaces the row's whole config, so both fields are listed.
 - id: web

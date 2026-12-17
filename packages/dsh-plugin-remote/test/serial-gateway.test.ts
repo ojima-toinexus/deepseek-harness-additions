@@ -52,6 +52,23 @@ async function startGateway(options: Partial<SerialGatewayOptions> = {}): Promis
   return { agent, agents, gateway, baseUrl: upgradeHost.baseUrl }
 }
 
+describe("serial gateway admission", () => {
+  it("admits its upgrade route without a Harness login", async () => {
+    const upgradeHost = await createUpgradeHost()
+    const gateway = new SerialGateway(new SerialAgents([]), {
+      path: "/remote-serial/agent",
+      requestTimeoutMs: 500,
+    })
+    gateway.attach(upgradeHost.host)
+    cleanups.push(async () => {
+      gateway.dispose()
+      await upgradeHost.close()
+    })
+
+    expect(upgradeHost.admission.get("/remote-serial/agent")).toBe("anonymous")
+  })
+})
+
 async function openClient(
   baseUrl: string,
   options: { origin?: string } = {},

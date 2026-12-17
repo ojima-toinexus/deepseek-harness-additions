@@ -52,7 +52,7 @@ export function createTaskBoardApi(deps: TaskBoardApiDeps): TaskBoardRemoteApi {
   const projectOfSession = async (
     sessionId: SessionId,
   ): Promise<TaskBoardOutcome<ProjectSummary>> => {
-    let directory: string | undefined
+    let directory: string
     try {
       directory = await sessions.directoryOf(sessionId)
     } catch (error) {
@@ -61,15 +61,6 @@ export function createTaskBoardApi(deps: TaskBoardApiDeps): TaskBoardRemoteApi {
         error: {
           code: "session_not_found",
           message: `Cannot read the directory of session ${sessionId}: ${messageOf(error)}`,
-        },
-      }
-    }
-    if (directory === undefined) {
-      return {
-        status: "error",
-        error: {
-          code: "session_not_found",
-          message: `Session ${sessionId} has no recorded directory.`,
         },
       }
     }

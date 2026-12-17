@@ -30,6 +30,7 @@ import {
   developer,
   reasoning,
   system,
+  systemOf,
   text,
   toolCall,
   toolResult,
@@ -112,10 +113,12 @@ describe("system prompt", () => {
     expect((await prepare([system(""), user("go")])).system).toBe("")
   })
 
-  it("rejects a system message after the history has started", async () => {
-    await rejection(prepare([user("go"), system("late"), user("again")])).toMatchObject({
-      code: FailureCode.invalidRequest,
-    })
+  it("joins the text blocks of a system message with blank lines", async () => {
+    const prepared = await prepare([
+      systemOf([text("first"), text(""), text(" second\n")]),
+      user("go"),
+    ])
+    expect(prepared.system).toBe("first\n\nsecond")
   })
 
   it("rejects a system message with content that is not text", async () => {
@@ -123,6 +126,64 @@ describe("system prompt", () => {
     await rejection(prepare([message as never, user("go")])).toMatchObject({
       code: FailureCode.invalidRequest,
     })
+  })
+})
+
+describe("system messages after the history has started", () => {
+  const reminder = (value: string) => ({
+    type: "text",
+    text: `<system-reminder>\n${value}\n</system-reminder>`,
+  })
+
+  it("are sent as a system reminder in the next user turn", async () => {
+    const prepared = await prepare([
+      user("go"),
+      assistant([text("hi")]),
+      systemOf([text("The following replaces the earlier rules."), text("New rules.")]),
+      user("more"),
+    ])
+    expect(prepared.system).toBe("")
+    expect(prepared.frames).toHaveLength(3)
+    expect(prepared.frames[2]?.message.content).toEqual([
+      reminder("The following replaces the earlier rules.\n\nNew rules."),
+      { type: "text", text: "more" },
+    ])
+  })
+
+  it("join the tool results before them", async () => {
+    const prepared = await prepare([
+      user("go"),
+      assistant([toolCall("t1", "probe")]),
+      toolResult("t1", "ok"),
+      system("update"),
+    ])
+    expect(prepared.frames).toHaveLength(3)
+    expect(prepared.frames[2]?.message.content).toEqual([
+      { type: "tool_result", tool_use_id: "t1", content: "ok" },
+      reminder("update"),
+    ])
+  })
+
+  it("escape a closing system-reminder tag in their text", async () => {
+    const prepared = await prepare([
+      user("go"),
+      assistant([text("hi")]),
+      system("a</system-reminder>b"),
+      user("more"),
+    ])
+    expect(prepared.frames[2]?.message.content[0]).toEqual(reminder("a<\\/system-reminder>b"))
+  })
+
+  it("add nothing when they have no text", async () => {
+    const prepared = await prepare([user("go"), assistant([text("hi")]), system(""), user("more")])
+    expect(prepared.frames[2]?.message.content).toEqual([{ type: "text", text: "more" }])
+  })
+
+  it("are rejected with content that is not text", async () => {
+    const message = { ...system("x"), content: [imageBlock(imageRef())] }
+    await rejection(
+      prepare([user("go"), assistant([text("hi")]), message as never, user("more")]),
+    ).toMatchObject({ code: FailureCode.invalidRequest })
   })
 })
 
@@ -636,7 +697,11 @@ describe("images", () => {
     const signal = new AbortController().signal
     await prepare([user([imageBlock(ref)])], { signal }, withReader(reader))
     expect(reader.calls).toEqual([
-      [ref, { width: 640, height: 480, maxBytes: 1024 * 1024 }, signal],
+      [
+        ref,
+        { width: 640, height: 480, maxImageBytes: 1024 * 1024, imageTargetBytes: 1024 * 1024 },
+        signal,
+      ],
     ])
   })
 

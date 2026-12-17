@@ -1,7 +1,7 @@
 import { matchesQuery, normalizeQuery } from "../domain/search"
 import type { SessionId } from "../shared/model"
 import type { SessionListState, SessionStatusSnapshot } from "./types"
-import type { InboxRow, InboxView } from "./view-model"
+import { type InboxRow, type InboxView, rowsInOrder } from "./view-model"
 
 export interface ContentHit {
   readonly sessionId: SessionId
@@ -13,6 +13,12 @@ export interface SearchResult {
   readonly snippet: string | null
 }
 
+export function contentQuery(query: string, enabled: boolean): string | null {
+  const trimmed = query.trim()
+  if (!enabled || trimmed === "") return null
+  return trimmed
+}
+
 export function searchRows(
   view: InboxView,
   query: string,
@@ -20,7 +26,7 @@ export function searchRows(
   limit: number,
 ): readonly SearchResult[] {
   if (normalizeQuery(query) === "") return []
-  const all = Object.values(view.sections).flat()
+  const all = rowsInOrder(view)
   const byId = new Map(all.map((row) => [row.id, row]))
   const results: SearchResult[] = []
   const seen = new Set<SessionId>()

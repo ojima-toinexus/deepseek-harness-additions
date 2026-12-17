@@ -15,7 +15,9 @@ const sendDescription = `Type text or one named password field into an open inte
 
 The result says why waiting stopped: prompt (the target's prompt matched), idle (no output for a while), timeout, or exited. Pass secret instead of text to send a password field without the model ever seeing its value. Use submit false to send without Enter.`
 
-const readDescription = `Read a page of an open interactive session without sending anything. The offset is a 1-based line number.`
+const readDescription = `Read a page of an open interactive session without sending anything. The offset is a 1-based line number.
+
+Pass wait true instead of calling this tool again and again when you expect more output. The read then returns when the prompt shows, the output stops changing, the timeout passes, or the session exits, and it says why it stopped. Set raw true to see each line as it arrived, before terminal processing, with control characters shown as escapes such as \\r and \\x1b.`
 
 const closeDescription = `Close an interactive session and its remote shell.`
 
@@ -36,6 +38,7 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_session_open",
+      host: "explicit",
       description: openDescription,
       parameters: {
         target: { type: "string", required: true, description: "Registered target name." },
@@ -89,6 +92,7 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_session_send",
+      host: "explicit",
       description: sendDescription,
       parameters: {
         sessionId: {
@@ -172,6 +176,7 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_session_read",
+      host: "explicit",
       description: readDescription,
       parameters: {
         sessionId: {
@@ -184,6 +189,21 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
           type: "integer",
           description: "Maximum number of lines to return. Defaults to 200.",
         },
+        raw: {
+          type: "boolean",
+          description:
+            "Return each line as it arrived, before terminal processing, with control characters shown as escapes such as \\r and \\x1b. Line numbers match the default view.",
+        },
+        wait: {
+          type: "boolean",
+          description:
+            "Before reading, wait until the prompt shows, the output stops changing, the timeout passes, or the session exits. Returns at once when the output already ends on the prompt.",
+        },
+        timeoutMs: {
+          type: "integer",
+          description:
+            "Longest wait in milliseconds when wait is true. Defaults to the configured session send timeout.",
+        },
       },
       output: {
         schema: {
@@ -195,15 +215,17 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
             count: { type: "integer", required: true },
             totalLines: { type: "integer", required: true },
             lines: { type: "array", required: true, items: { type: "string" } },
+            reason: { type: "string", enum: ["prompt", "idle", "timeout", "exited"] },
           },
         },
         render: (_args, value) => [
           {
             type: "text",
             text: clipHead(
-              value.lines
-                .map((line, index) => `${String(value.offset + index)}\t${line}`)
-                .join("\n"),
+              [
+                ...(value.reason === undefined ? [] : [`[stopped on ${value.reason}]`]),
+                ...value.lines.map((line, index) => `${String(value.offset + index)}\t${line}`),
+              ].join("\n"),
               host.config.maxOutputBytes,
             ),
           },
@@ -213,7 +235,19 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
         const { runtime } = runtimeFor(ctx, host, exec)
         const offset = positiveInteger(args.offset, 1, "offset")
         const count = Math.min(positiveInteger(args.count, 200, "count"), 2000)
-        return runtime.sessions.read(args.sessionId, offset, count)
+        const wait = args.wait ?? false
+        if (args.timeoutMs !== undefined && !wait) throw new Error("timeoutMs needs wait true")
+        const timeoutMs = timeoutOf(
+          args.timeoutMs,
+          host.config.sessionSendTimeoutMs,
+          host.config.execMaxTimeoutMs,
+        )
+        return await runtime.sessions.read(args.sessionId, {
+          offset,
+          count,
+          view: args.raw === true ? "raw" : "text",
+          ...(wait ? { wait: { timeoutMs, signal: exec.signal } } : {}),
+        })
       },
     }),
   )
@@ -221,6 +255,7 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_session_break",
+      host: "explicit",
       description: breakDescription,
       parameters: {
         sessionId: {
@@ -257,6 +292,7 @@ export function registerSessionTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_session_close",
+      host: "explicit",
       description: closeDescription,
       parameters: {
         sessionId: {

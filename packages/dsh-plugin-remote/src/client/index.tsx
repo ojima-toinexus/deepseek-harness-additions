@@ -9,7 +9,7 @@ import type { ClientContext, ToolCallProps } from "./types"
 export const inject = ["slots", "locale", "remote"]
 
 const NAMESPACE = "remote"
-const PLUGIN_ID = "@1outres/dsh-plugin-remote"
+const PLUGIN_ID = "@loutres/dsh-plugin-remote"
 
 /**
  * Browser half: the password and approval cards, the card stream from the

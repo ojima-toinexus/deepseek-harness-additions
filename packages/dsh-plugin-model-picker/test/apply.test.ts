@@ -274,7 +274,7 @@ describe("model-picker client half", () => {
 
     expect(harness.locales).toEqual([CONFIG_NAMESPACE])
     expect(styleTags).toHaveLength(1)
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-model-picker")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-model-picker")
     expect(styleTags[0]?.textContent).toContain(".dsh-mp-menu")
     expect(harness.formListeners.size).toBe(1)
 

@@ -203,16 +203,16 @@ describe.skipIf(!enabled)("serial agent integration", () => {
     await startAgent()
     try {
       await waitForCondition(
-        () => sessionText().includes(MARKER),
+        async () => (await sessionText()).includes(MARKER),
         20_000,
         "the session to show the bytes written while the agent was down",
       )
     } catch (error) {
       throw new Error(
-        `${error instanceof Error ? error.message : String(error)}\nsession:\n${sessionText()}\nagent log:\n${agentLog}\nsocat log:\n${socatLog}`,
+        `${error instanceof Error ? error.message : String(error)}\nsession:\n${await sessionText()}\nagent log:\n${agentLog}\nsocat log:\n${socatLog}`,
       )
     }
-    expect(sessionText()).not.toContain("bytes of serial output were lost")
+    expect(await sessionText()).not.toContain("bytes of serial output were lost")
     const prompt = await send({ text: "", submit: true, wait: true, timeoutMs: 5000 })
     expect(prompt.reason).toBe("prompt")
     expect(prompt.output).toContain("Switch#")
@@ -239,9 +239,11 @@ describe.skipIf(!enabled)("serial agent integration", () => {
     return await sessions.send(sessionId, input, call, prompter)
   }
 
-  function sessionText(): string {
+  async function sessionText(): Promise<string> {
     if (sessions === undefined) return ""
-    return sessions.read(sessionId, 1, 2000).lines.join("\n")
+    return (await sessions.read(sessionId, { offset: 1, count: 2000, view: "text" })).lines.join(
+      "\n",
+    )
   }
 
   function transportFor(targetToUse: RemoteTarget): SerialTransport {

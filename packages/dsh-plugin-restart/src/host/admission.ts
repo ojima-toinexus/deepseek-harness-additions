@@ -7,6 +7,11 @@ export interface CallerFacts {
   readonly preset: PresetId | undefined
 }
 
+export interface OfferFacts {
+  readonly delegated: boolean
+  readonly preset: PresetId | undefined
+}
+
 /** One live session whose agent is running. */
 export interface RunningSession {
   readonly sessionId: string
@@ -15,16 +20,12 @@ export interface RunningSession {
 
 /**
  * Decide whether the restart tool may be offered to this agent.
- * @param facts - preset and tree position of the agent.
+ * @param facts - preset of the agent and whether it was delegated by another agent.
  * @param presets - preset ids that count as Creator mode.
- * @returns true only for a root agent in a Creator preset.
+ * @returns true only for an agent that is not delegated and uses a Creator preset.
  */
-export function isRestartOffered(facts: CallerFacts, presets: readonly PresetId[]): boolean {
-  return (
-    facts.rootAgentId === facts.agentId &&
-    facts.preset !== undefined &&
-    presets.includes(facts.preset)
-  )
+export function isRestartOffered(facts: OfferFacts, presets: readonly PresetId[]): boolean {
+  return !facts.delegated && facts.preset !== undefined && presets.includes(facts.preset)
 }
 
 /**

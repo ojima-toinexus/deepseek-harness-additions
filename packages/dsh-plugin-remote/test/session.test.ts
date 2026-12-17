@@ -246,4 +246,88 @@ describe("interactive sessions", () => {
     await expect(manager.close(opened.session.id)).rejects.toThrow(/the port did not close/)
     expect(manager.statuses()).toEqual([])
   })
+
+  it("waits for the prompt before reading", async () => {
+    const shell = new FakeShell()
+    const manager = sessions(shell)
+    setTimeout(() => shell.emit("ops@web1$ "), 5)
+    const opened = await manager.open(target, "shell", call())
+    shell.emit("booting\n")
+    setTimeout(() => shell.emit("late output\nops@web1$ "), 20)
+    const read = await manager.read(opened.session.id, {
+      offset: 1,
+      count: 100,
+      view: "text",
+      wait: { timeoutMs: 2000, signal: call().signal },
+    })
+    expect(read.reason).toBe("prompt")
+    expect(read.lines).toContain("late output")
+  })
+
+  it("returns at once when the prompt is already on screen", async () => {
+    const shell = new FakeShell()
+    const manager = sessions(shell)
+    setTimeout(() => shell.emit("ops@web1$ "), 5)
+    const opened = await manager.open(target, "shell", call())
+    const started = Date.now()
+    const read = await manager.read(opened.session.id, {
+      offset: 1,
+      count: 100,
+      view: "text",
+      wait: { timeoutMs: 5000, signal: call().signal },
+    })
+    expect(read.reason).toBe("prompt")
+    expect(Date.now() - started).toBeLessThan(500)
+  })
+
+  it("ends a read wait on idle when the output stops without a prompt", async () => {
+    const shell = new FakeShell()
+    const manager = sessions(shell)
+    setTimeout(() => shell.emit("ops@web1$ "), 5)
+    const opened = await manager.open(target, "shell", call())
+    shell.emit("still working\n")
+    const read = await manager.read(opened.session.id, {
+      offset: 1,
+      count: 100,
+      view: "text",
+      wait: { timeoutMs: 5000, signal: call().signal },
+    })
+    expect(read.reason).toBe("idle")
+    expect(read.lines.join("\n")).toContain("still working")
+  })
+
+  it("reads without a reason when it does not wait", async () => {
+    const shell = new FakeShell()
+    const manager = sessions(shell)
+    setTimeout(() => shell.emit("ops@web1$ "), 5)
+    const opened = await manager.open(target, "shell", call())
+    const read = await manager.read(opened.session.id, { offset: 1, count: 100, view: "text" })
+    expect(read.reason).toBeUndefined()
+  })
+
+  it("redacts a secret in the raw view before escaping", async () => {
+    const shell = new FakeShell()
+    const manager = sessions(shell)
+    setTimeout(() => shell.emit("ops@web1$ "), 5)
+    const opened = await manager.open(target, "shell", call())
+    shell.onWrite = (data) => {
+      if (!data.includes("s3cret")) return
+      setTimeout(() => shell.emit("s3cret\r\n0\r\nops@web1$ "), 10)
+    }
+    await manager.send(
+      opened.session.id,
+      { secret: "sudo", submit: true, wait: true, timeoutMs: 2000 },
+      call(),
+      prompter,
+    )
+    const read = await manager.read(opened.session.id, {
+      offset: 1,
+      count: 100,
+      view: "raw",
+    })
+    const raw = read.lines.join("\n")
+    expect(raw).toContain("********")
+    expect(raw).not.toContain("s3cret")
+    expect(raw).toContain("\\r")
+  })
 })

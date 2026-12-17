@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { apply } from "../src/client/index"
+import { apply, inject } from "../src/client/index"
 import { MODE_STORAGE_KEY } from "../src/client/state/mode"
 
 interface Registered {
@@ -7,9 +7,20 @@ interface Registered {
   active: boolean
 }
 
+interface Contribution {
+  readonly id: string
+  resolve(
+    target: { readonly sessionId: string },
+    signal: AbortSignal,
+  ): readonly {
+    readonly label: string
+  }[]
+}
+
 function harness() {
   const registered: Registered[] = []
   const menus: string[] = []
+  const contributions: Contribution[] = []
   const provided = new Map<string, unknown>()
   const ctx = {
     provide: (name: string, value: unknown) => {
@@ -39,13 +50,14 @@ function harness() {
     locale: {
       register: () => () => {},
       bind: () => (key: string) => key,
-      getLocale: () => "en",
+      getLocale: () => ({ active: "en", locales: [], revision: 1 }),
     },
     uiWorkspace: { openSession: vi.fn(), startSession: vi.fn() },
     sessions: { search: vi.fn() },
     contextMenus: {
-      register: (contribution: { id: string }) => {
+      register: (contribution: Contribution) => {
         menus.push(contribution.id)
+        contributions.push(contribution)
         return () => {}
       },
       open: vi.fn(),
@@ -53,7 +65,7 @@ function harness() {
       active: { getSnapshot: () => null, subscribe: () => () => {} },
     },
   }
-  return { ctx, registered, menus, provided }
+  return { ctx, registered, menus, contributions, provided }
 }
 
 const storage = new Map<string, string>()
@@ -120,6 +132,27 @@ describe("client apply", () => {
     apply(h.ctx as never)
     const service = h.provided.get("inboxVisibility") as { hide: unknown } | undefined
     expect(typeof service?.hide).toBe("function")
+  })
+
+  it("provides the groups service other plugins use to gather sessions into a shelf", () => {
+    const h = harness()
+    apply(h.ctx as never)
+    const service = h.provided.get("inboxGroups") as { group: unknown } | undefined
+    expect(typeof service?.group).toBe("function")
+  })
+
+  it("injects the Session status table the shipped hook needs", () => {
+    expect(inject).toContain("uiSession.sessionStatus")
+  })
+
+  it("builds snooze times with the active locale id", () => {
+    const h = harness()
+    apply(h.ctx as never)
+    const snooze = h.contributions.find((entry) => entry.id === "inbox.snooze")
+    if (snooze === undefined) throw new Error("expected the snooze menu")
+    const actions = snooze.resolve({ sessionId: "s1" }, new AbortController().signal)
+    expect(actions.length).toBeGreaterThan(0)
+    expect(actions[0]?.label).toContain("snooze.at")
   })
 
   it("starts in Workspaces when the browser remembers it", () => {

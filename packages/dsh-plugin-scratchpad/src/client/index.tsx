@@ -17,7 +17,7 @@ export const inject = [
   "remote",
 ]
 
-const PLUGIN_ID = "@1outres/dsh-plugin-scratchpad"
+const PLUGIN_ID = "@loutres/dsh-plugin-scratchpad"
 
 /** Locale namespace, and the settings entry id the Host half reads. */
 export const NAMESPACE = "scratchpad"

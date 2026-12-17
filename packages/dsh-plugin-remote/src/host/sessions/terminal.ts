@@ -3,18 +3,50 @@ const BEL = "\u0007"
 
 type ParseState = "text" | "escape" | "charset" | "csi" | "osc" | "osc-escape"
 
+export type LineView = "text" | "raw"
+
+interface Line {
+  text: string
+  raw: string
+}
+
+const RAW_ESCAPES: Readonly<Record<string, string>> = {
+  "\\": "\\\\",
+  "\r": "\\r",
+  "\n": "\\n",
+  "\t": "\\t",
+  "\b": "\\b",
+  [ESC]: "\\x1b",
+}
+
+export function escapeRawLine(line: string): string {
+  let escaped = ""
+  for (const char of line) {
+    const known = RAW_ESCAPES[char]
+    if (known !== undefined) {
+      escaped += known
+      continue
+    }
+    const code = char.codePointAt(0) ?? 0
+    escaped += code < 0x20 || code === 0x7f ? `\\x${code.toString(16).padStart(2, "0")}` : char
+  }
+  return escaped
+}
+
 /**
- * Turns a remote PTY byte stream into plain lines. It understands the ANSI
- * sequences that terminals emit, carriage returns that overwrite a line, and
- * backspaces. Full-screen programs are out of scope.
+ * Turns a remote PTY byte stream into plain lines and the raw text of each
+ * line. It keeps a cursor column for carriage returns, backspaces, and the
+ * common CSI cursor and erase commands. Full-screen programs are out of scope.
  */
 export class TerminalBuffer {
   readonly #maxLines: number
-  #lines: string[] = []
-  #current = ""
+  #lines: Line[] = []
+  #text: string[] = []
+  #raw = ""
+  #column = 0
   #baseLine = 0
   #state: ParseState = "text"
-  #pendingCR = false
+  #parameters = ""
 
   constructor(maxLines = 10000) {
     this.#maxLines = maxLines
@@ -35,44 +67,56 @@ export class TerminalBuffer {
 
   /** The line a prompt would sit on, or the last completed line when the PTY left it empty. */
   promptLine(): string {
-    if (this.#current.length > 0) return this.#current
-    return this.#lines.at(-1) ?? ""
+    if (this.#text.length > 0) return this.#currentText()
+    return this.#lines.at(-1)?.text ?? ""
   }
 
   /** Text appended since `mark`, including the current unfinished line. */
   since(mark: number): string {
     const first = Math.max(0, mark - this.#baseLine)
-    const completed = this.#lines.slice(first)
-    if (this.#current.length === 0) return completed.join("\n")
-    return [...completed, this.#current].join("\n")
+    const completed = this.#lines.slice(first).map((line) => line.text)
+    if (this.#text.length === 0) return completed.join("\n")
+    return [...completed, this.#currentText()].join("\n")
   }
 
   /** Whole visible output, oldest first. */
   all(): string[] {
-    return this.#current.length === 0 ? [...this.#lines] : [...this.#lines, this.#current]
+    return this.#all("text")
   }
 
   /** One page of history; `offset` is 1-based and counts from the first kept line. */
   page(
     offset: number,
     count: number,
+    view: LineView = "text",
   ): { lines: string[]; offset: number; count: number; totalLines: number } {
-    const all = this.all()
+    const all = this.#all(view)
     const total = this.#baseLine + all.length
     const start = Math.max(0, offset - 1 - this.#baseLine)
     const end = start + count
     return { lines: all.slice(start, end), offset, count, totalLines: total }
   }
 
+  #all(view: LineView): string[] {
+    const completed = this.#lines.map((line) => line[view])
+    if (!this.#hasCurrent()) return completed
+    return [...completed, view === "text" ? this.#currentText() : this.#raw]
+  }
+
+  #hasCurrent(): boolean {
+    return this.#text.length > 0 || this.#raw.length > 0
+  }
+
+  #currentText(): string {
+    return this.#text.join("")
+  }
+
   #feed(char: string): void {
-    if (this.#pendingCR) {
-      this.#pendingCR = false
-      if (char === "\n") {
-        this.#flush()
-        return
-      }
-      this.#current = ""
+    if (this.#state === "text" && char === "\n") {
+      this.#flush()
+      return
     }
+    this.#raw += char
     switch (this.#state) {
       case "escape":
         this.#consumeEscape(char)
@@ -81,7 +125,7 @@ export class TerminalBuffer {
         this.#state = "text"
         return
       case "csi":
-        if (char >= "\u0040" && char <= "\u007e") this.#state = "text"
+        this.#consumeCsi(char)
         return
       case "osc":
         if (char === BEL) this.#state = "text"
@@ -97,10 +141,54 @@ export class TerminalBuffer {
   }
 
   #consumeEscape(char: string): void {
-    if (char === "[") this.#state = "csi"
-    else if (char === "]") this.#state = "osc"
+    if (char === "[") {
+      this.#parameters = ""
+      this.#state = "csi"
+    } else if (char === "]") this.#state = "osc"
     else if (char === "(" || char === ")") this.#state = "charset"
     else this.#state = "text"
+  }
+
+  #consumeCsi(char: string): void {
+    if (char >= "\u0040" && char <= "\u007e") {
+      this.#applyCsi(char)
+      this.#state = "text"
+      return
+    }
+    if (char >= "\u0020" && char <= "\u003f") this.#parameters += char
+  }
+
+  #applyCsi(final: string): void {
+    const parsed = Number.parseInt(this.#parameters, 10)
+    const value = Number.isNaN(parsed) ? 0 : parsed
+    switch (final) {
+      case "K":
+        this.#eraseInLine(value)
+        return
+      case "C":
+        this.#column += Math.max(1, value)
+        return
+      case "D":
+        this.#column = Math.max(0, this.#column - Math.max(1, value))
+        return
+      case "G":
+        this.#column = Math.max(0, (value === 0 ? 1 : value) - 1)
+        return
+      default:
+    }
+  }
+
+  #eraseInLine(mode: number): void {
+    if (mode === 1) {
+      const end = Math.min(this.#column + 1, this.#text.length)
+      for (let index = 0; index < end; index += 1) this.#text[index] = " "
+      return
+    }
+    if (mode === 2) {
+      this.#text = []
+      return
+    }
+    this.#text.length = Math.min(this.#column, this.#text.length)
   }
 
   #consumeText(char: string): void {
@@ -109,28 +197,33 @@ export class TerminalBuffer {
       return
     }
     if (char === "\r") {
-      this.#pendingCR = true
-      return
-    }
-    if (char === "\n") {
-      this.#flush()
+      this.#column = 0
       return
     }
     if (char === "\b") {
-      this.#current = Array.from(this.#current).slice(0, -1).join("")
+      this.#column = Math.max(0, this.#column - 1)
       return
     }
-    if (char === "\t") {
-      this.#current += "\t"
-      return
-    }
+    if (char === "\u007f") return
     if (char < " ") return
-    this.#current += char
+    this.#writeAt(char)
+  }
+
+  #writeAt(char: string): void {
+    if (this.#column < this.#text.length) {
+      this.#text[this.#column] = char
+    } else {
+      while (this.#text.length < this.#column) this.#text.push(" ")
+      this.#text.push(char)
+    }
+    this.#column += 1
   }
 
   #flush(): void {
-    this.#lines.push(this.#current)
-    this.#current = ""
+    this.#lines.push({ text: this.#currentText(), raw: this.#raw })
+    this.#text = []
+    this.#raw = ""
+    this.#column = 0
     if (this.#lines.length <= this.#maxLines) return
     const drop = this.#lines.length - this.#maxLines
     this.#lines.splice(0, drop)

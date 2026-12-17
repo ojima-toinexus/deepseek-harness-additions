@@ -4,7 +4,11 @@ import type { RemoteStreamHandle } from "../src/client/types"
 import type { InboxSnapshot } from "../src/shared/model"
 import { INBOX_PACKAGE } from "../src/shared/remote"
 
-const SNAPSHOT: InboxSnapshot = { marks: {}, settings: { autoSettleDays: 7 } }
+const SNAPSHOT: InboxSnapshot = {
+  marks: {},
+  settings: { autoSettleDays: 7 },
+  capabilities: { contentSearch: true },
+}
 const MARK = { settledAt: 1, returnedAt: null, snoozedAt: null, snoozedUntil: null }
 
 interface Controlled {

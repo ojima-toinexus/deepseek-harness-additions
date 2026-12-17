@@ -48,6 +48,7 @@ function limitOutput(
   const projectContent = definition.projectContent
   return {
     ...definition,
+    host: "independent",
     output: {
       ...definition.output,
       render: (args, value) => capContent(definition.output.render(args, value), maxOutputBytes),

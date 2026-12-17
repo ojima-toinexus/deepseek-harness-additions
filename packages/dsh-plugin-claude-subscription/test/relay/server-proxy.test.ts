@@ -111,7 +111,7 @@ describe("a direct TLS upstream", () => {
       response.write(sseFrame(MESSAGE_START))
       await neverEnds()
     })
-    const relay = await harness.relay(peer.url, { timeoutMs: 150 }, TRUST_FIXTURE)
+    const relay = await harness.relay(peer.url, { timeoutMs: 1_000 }, TRUST_FIXTURE)
 
     await post(relay)
 
@@ -128,7 +128,7 @@ describe("a direct TLS upstream", () => {
       }
       response.end()
     })
-    const relay = await harness.relay(peer.url, { timeoutMs: 200 }, TRUST_FIXTURE)
+    const relay = await harness.relay(peer.url, { timeoutMs: 1_000 }, TRUST_FIXTURE)
 
     const answer = await post(relay)
 

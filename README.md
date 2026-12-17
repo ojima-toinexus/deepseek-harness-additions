@@ -59,13 +59,13 @@ if the provider does not appear after updating the profile.
 Install a single plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-notify
+dsh plugin add @loutres/dsh-plugin-notify
 ```
 
 Install every plugin in this repository in one step:
 
 ```sh
-dsh plugin add @1outres/dsh-plugins
+dsh plugin add @loutres/dsh-plugins
 ```
 
 Enable one or the other for a given plugin: the bundle and the plugin's own
@@ -75,23 +75,24 @@ bundle insert the same row id, so selecting both inserts that row twice.
 
 | Plugin                                                                               | Title               | Row id                | What it does                                                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------ | ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@1outres/dsh-plugin-advisor`](packages/dsh-plugin-advisor)                         | Advisor             | `advisor`             | Gives the agent an `advisor` tool that asks a stronger model, set in Settings, for a plan, a correction, or a final check, with the whole conversation as context.                                                                          |
-| [`@1outres/dsh-plugin-background`](packages/dsh-plugin-background)                   | Background image    | `background`          | Paints an image behind the whole Web UI, with panel opacity, dim and blur controls.                                                                                                                                                         |
-| [`@1outres/dsh-plugin-claude-subscription`](packages/dsh-plugin-claude-subscription) | Claude subscription | `claude-subscription` | Unofficial. Adds your own Claude subscription as a model provider, through the official `claude` CLI.                                                                                                                                       |
-| [`@1outres/dsh-plugin-claude-usage`](packages/dsh-plugin-claude-usage)               | Claude usage        | `claude-usage`        | Shows the remaining Claude subscription usage in a sidebar footer row or rail ring, when `claude-subscription` is enabled.                                                                                                                  |
-| [`@1outres/dsh-plugin-daily-workspace`](packages/dsh-plugin-daily-workspace)         | Daily workspace     | `daily-workspace`     | Creates today's `~/Documents/YYYY/MM/DD` folder and registers its year, month, and day folders as workspaces, so Workspace Tree grouping shows 2026 → 11 → 20 → sessions. **Open today** in the sidebar foot opens it.                      |
-| [`@1outres/dsh-plugin-edit-message`](packages/dsh-plugin-edit-message)               | Edit message        | `edit-message`        | Adds Edit beside Copy on your sent messages: the conversation restarts from just before that message with the edited text, and the old version is archived.                                                                                 |
-| [`@1outres/dsh-plugin-exa`](packages/dsh-plugin-exa)                                 | Exa web search      | `exa`                 | Adds Exa as the web search and fetch provider, with a Settings page for the API key and the search options.                                                                                                                                 |
-| [`@1outres/dsh-plugin-inbox`](packages/dsh-plugin-inbox)                             | Inbox               | `inbox`               | Shows sessions as an inbox in the Workspaces region: Pinned, Active, Working, Snoozed, and Settled. Settle or snooze a session so Active holds only what needs you; the button left of New session switches back to the Workspaces browser. |
-| [`@1outres/dsh-plugin-mobile`](packages/dsh-plugin-mobile)                           | Mobile              | `mobile`              | Adds phone refinements to the Web UI (keyboard fit, Enter adds a line, drawer swipes, long press menus, notches) and makes it an installable app with a service worker and an offline page.                                                 |
-| [`@1outres/dsh-plugin-model-picker`](packages/dsh-plugin-model-picker)               | Model picker        | `model-picker`        | Replaces the composer model selector with a searchable one: favorites and recent models first, every provider grouped, effort in the same menu.                                                                                             |
-| [`@1outres/dsh-plugin-mode-memory`](packages/dsh-plugin-mode-memory)                 | Mode memory         | `mode-memory`         | Remembers the agent preset each project last used and gives it to new blank sessions of that project, so a project keeps its mode.                                                                                                          |
-| [`@1outres/dsh-plugin-notify`](packages/dsh-plugin-notify)                           | Notifications       | `notify`              | Notifies you when an approval, a question, or a finished turn needs you: in the browser while the page is in the background, and by Web Push to devices that turn it on.                                                                    |
-| [`@1outres/dsh-plugin-playwright`](packages/dsh-plugin-playwright)                   | Playwright          | `playwright`          | Gives each top-level session its own isolated Playwright browser context, with browser automation tools from Playwright MCP.                                                                                                                |
-| [`@1outres/dsh-plugin-remote`](packages/dsh-plugin-remote)                           | Remote hosts        | `remote`              | Works on remote SSH hosts and on serial consoles behind `dsh-serial-agent`: commands, files, and interactive shells, with passwords typed in a masked card.                                                                                 |
-| [`@1outres/dsh-plugin-restart`](packages/dsh-plugin-restart)                         | Restart             | `restart`             | Gives Creator sessions a `restart_harness` tool that restarts DeepSeek Harness through the service supervisor and resumes the session that asked.                                                                                           |
-| [`@1outres/dsh-plugin-scratchpad`](packages/dsh-plugin-scratchpad)                   | Scratchpad          | `scratchpad`          | Opens a session in a new empty directory registered as its own workspace, for work outside any repository; archiving moves the directory aside.                                                                                             |
-| [`@1outres/dsh-plugin-task-board`](packages/dsh-plugin-task-board)                   | Task board          | `task-board`          | Adds a task board to each project. `/task` sends a card to the agent, and the agent comments on the card and moves it with the `task_board` tool. Worktree sessions share the main checkout's board.                                        |
+| [`@loutres/dsh-plugin-advisor`](packages/dsh-plugin-advisor)                         | Advisor             | `advisor`             | Gives the agent an `advisor` tool that asks a stronger model, set in Settings, for a plan, a correction, or a final check, with the whole conversation as context.                                                                          |
+| [`@loutres/dsh-plugin-background`](packages/dsh-plugin-background)                   | Background image    | `background`          | Paints an image behind the whole Web UI, with panel opacity, dim and blur controls.                                                                                                                                                         |
+| [`@loutres/dsh-plugin-claude-subscription`](packages/dsh-plugin-claude-subscription) | Claude subscription | `claude-subscription` | Unofficial. Adds your own Claude subscription as a model provider, through the official `claude` CLI.                                                                                                                                       |
+| [`@loutres/dsh-plugin-claude-usage`](packages/dsh-plugin-claude-usage)               | Claude usage        | `claude-usage`        | Shows the remaining Claude subscription usage in a sidebar footer row or rail ring, when `claude-subscription` is enabled.                                                                                                                  |
+| [`@loutres/dsh-plugin-daily-workspace`](packages/dsh-plugin-daily-workspace)         | Daily workspace     | `daily-workspace`     | Creates today's `~/Documents/YYYY/MM/DD` folder and registers its year, month, and day folders as workspaces, so Workspace Tree grouping shows 2026 → 11 → 20 → sessions. **Open today** in the sidebar foot opens it.                      |
+| [`@loutres/dsh-plugin-edit-message`](packages/dsh-plugin-edit-message)               | Edit message        | `edit-message`        | Adds Edit beside Copy on your sent messages: the conversation restarts from just before that message with the edited text, and the old version is archived.                                                                                 |
+| [`@loutres/dsh-plugin-exa`](packages/dsh-plugin-exa)                                 | Exa web search      | `exa`                 | Adds Exa as the web search and fetch provider, with a Settings page for the API key and the search options.                                                                                                                                 |
+| [`@loutres/dsh-plugin-inbox`](packages/dsh-plugin-inbox)                             | Inbox               | `inbox`               | Shows sessions as an inbox in the Workspaces region: Pinned, Active, Working, Snoozed, and Settled. Settle or snooze a session so Active holds only what needs you; the button left of New session switches back to the Workspaces browser. |
+| [`@loutres/dsh-plugin-mobile`](packages/dsh-plugin-mobile)                           | Mobile              | `mobile`              | Adds phone refinements to the Web UI (keyboard fit, Enter adds a line, drawer swipes, long press menus, notches) and makes it an installable app with a service worker and an offline page.                                                 |
+| [`@loutres/dsh-plugin-model-picker`](packages/dsh-plugin-model-picker)               | Model picker        | `model-picker`        | Replaces the composer model selector with a searchable one: favorites and recent models first, every provider grouped, effort in the same menu.                                                                                             |
+| [`@loutres/dsh-plugin-mode-memory`](packages/dsh-plugin-mode-memory)                 | Mode memory         | `mode-memory`         | Remembers the agent preset each project last used and gives it to new blank sessions of that project, so a project keeps its mode.                                                                                                          |
+| [`@loutres/dsh-plugin-notify`](packages/dsh-plugin-notify)                           | Notifications       | `notify`              | Notifies you when an approval, a question, or a finished turn needs you: in the browser while the page is in the background, and by Web Push to devices that turn it on.                                                                    |
+| [`@loutres/dsh-plugin-playwright`](packages/dsh-plugin-playwright)                   | Playwright          | `playwright`          | Gives each top-level session its own isolated Playwright browser context, with browser automation tools from Playwright MCP.                                                                                                                |
+| [`@loutres/dsh-plugin-remote`](packages/dsh-plugin-remote)                           | Remote hosts        | `remote`              | Works on remote SSH hosts and on serial consoles behind `dsh-serial-agent`: commands, files, and interactive shells, with passwords typed in a masked card.                                                                                 |
+| [`@loutres/dsh-plugin-restart`](packages/dsh-plugin-restart)                         | Restart             | `restart`             | Gives Creator sessions a `restart_harness` tool that restarts DeepSeek Harness through the service supervisor and resumes the session that asked.                                                                                           |
+| [`@loutres/dsh-plugin-scratchpad`](packages/dsh-plugin-scratchpad)                   | Scratchpad          | `scratchpad`          | Opens a session in a new empty directory registered as its own workspace, for work outside any repository; archiving moves the directory aside.                                                                                             |
+| [`@loutres/dsh-plugin-task-board`](packages/dsh-plugin-task-board)                   | Task board          | `task-board`          | Adds a task board to each project. `/task` sends a card to the agent, and the agent comments on the card and moves it with the `task_board` tool. Worktree sessions share the main checkout's board.                                        |
+| [`@loutres/dsh-plugin-workspace-picker`](packages/dsh-plugin-workspace-picker)       | Workspace picker    | `workspace-picker`    | Replaces the new session workspace menu with a searchable one: favorites and recent workspaces first, each row with its folder, and folders added by typing a path with completion.                                                         |
 
 Row ids are the configuration namespaces. Disable a plugin by setting `disabled: true` on its row in the profile patch, or uninstall the bundle. Each plugin package name in the table is also the install spec for that plugin alone.
 
@@ -101,16 +102,15 @@ Row ids are the configuration namespaces. Disable a plugin by setting `disabled:
 | ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `creator-ptc` | `Creator (PTC)` | The shipped Creator preset, with PTC tool presentation: the model calls every tool through `run_code` and a generated SDK instead of native function calling. |
 
-A preset is a full copy of a shipped preset, because a preset cannot inherit from another. Re-copy the child list (and keep the single `tool-executor-ptc` row) when a DSH upgrade changes the Creator preset it mirrors.
+A preset is a full copy of a shipped preset, because a preset cannot inherit from another. Re-copy the child list (and keep the single `tool-registry-ptc` row) when a DSH upgrade changes the Creator preset it mirrors.
 
 ## Requirements
 
-- DeepSeek Harness `>=0.2.2-rc.5 <0.3.0` (the mobile plugin follows the
-  navigation drawer and phone focus behavior that `0.2.2` ships, and the
-  playwright and remote plugins find the root session with
-  `ctx.subagents.rootOf`, which replaces the removed
-  `ctx.agents.isOwnedBy`).
-- Node.js 22 or newer.
+- DeepSeek Harness `>=0.3.0-rc.3 <0.4.0`. The plugins use the tool
+  registries, the client slot markup and the React 19 client runtime that
+  `0.3.0` ships, so older releases do not work.
+- Node.js 24.22.3 or a newer 24.x release, as DeepSeek Harness 0.3.0-rc.3
+  requires.
 - pnpm 12 (the repository pins `pnpm@12.9.0` in `package.json`).
 
 On NixOS, `nix develop` provides Node, pnpm and git:
@@ -147,9 +147,21 @@ To try the working tree against a live profile, link the package instead of
 publishing:
 
 ```sh
-dsh plugin add link:$PWD/packages/dsh-plugins            # every plugin
+pnpm link-profile web                                    # every plugin
 dsh plugin add link:$PWD/packages/dsh-plugin-notify      # just one
 ```
+
+`pnpm link-profile <profile>` runs
+`dsh plugin --profile <profile> add link:$PWD/packages/dsh-plugins link:$PWD`
+and refuses a profile name that is not a plain directory name. The second link,
+the checkout root, matters as much as the first: DSH sends an import of a
+`@deepseek-ai/*` package to its own installation only for files under a linked
+directory. The plugins live in the `packages/dsh-plugin-*` directories beside
+the `packages/dsh-plugins` bundle, so without the root they load the
+repository's own copies of those packages. Two copies of a package such as
+`@deepseek-ai/dsh-scope` do not share their state, and tool scoping then breaks
+in ways that look unrelated: tool hooks run for every agent, and a vault guard
+can block every bash call.
 
 Rebuilding `lib/client.js` is enough for the open page to hot-swap the plugin
 (the client HMR watcher polls the artifact); host-half changes need a profile
@@ -188,10 +200,14 @@ these rules, so `pnpm test` fails when a plugin drifts:
 - **Manifest.** Every package exports `./locale/*.json` and `./icon`, lists
   them in `files`, ships `LICENSE`, builds in `prepublishOnly`, and asks for
   the same version range of a shared dependency.
+- **DSH imports.** Every `@deepseek-ai/*` package a host source loads at
+  runtime is in `peerDependencies` or `dependencies`. Type-only imports do not
+  count, and neither do the browser, worker and standalone halves: the page
+  module table and the bundler supply those packages.
 
 Each plugin is its own package: the client module loader resolves exactly one
 `exports["./client"]` per package, so separate UI plugins must live in separate
-packages. The `@1outres/dsh-plugins` bundle stays the one-command install for
+packages. The `@loutres/dsh-plugins` bundle stays the one-command install for
 everything; each plugin package is also installable alone.
 
 ## Serial agent
@@ -220,7 +236,7 @@ git push origin v0.2.0
 typecheck, lint, tests and the build, refuses a tag that does not match every
 `package.json` version, and publishes the workspace to npm with provenance. It
 needs an `NPM_TOKEN` repository secret: an npm automation token allowed to
-publish the `@1outres` scope.
+publish the `@loutres` scope.
 
 To publish from a local checkout instead:
 
@@ -235,34 +251,39 @@ version, so the plugins are published before the bundle.
 
 ```
 packages/
-  dsh-plugins/            @1outres/dsh-plugins — the bundle (patch + dependencies)
-  dsh-plugin-background/  @1outres/dsh-plugin-background — host + browser halves
+  dsh-plugins/            @loutres/dsh-plugins — the bundle (patch + dependencies)
+  dsh-plugin-background/  @loutres/dsh-plugin-background — host + browser halves
   dsh-plugin-claude-subscription/
-                          @1outres/dsh-plugin-claude-subscription — LLM provider on the `claude` CLI
+                          @loutres/dsh-plugin-claude-subscription — LLM provider on the `claude` CLI
   dsh-plugin-claude-usage/
-                          @1outres/dsh-plugin-claude-usage — Claude usage in the sidebar footer
+                          @loutres/dsh-plugin-claude-usage — Claude usage in the sidebar footer
   dsh-plugin-daily-workspace/
-                          @1outres/dsh-plugin-daily-workspace — today's folder and its year/month/day as workspaces, plus the Open today footer button
+                          @loutres/dsh-plugin-daily-workspace — today's folder and its year/month/day as workspaces, plus the Open today footer button
   dsh-plugin-edit-message/
-                          @1outres/dsh-plugin-edit-message — edit a sent message and restart from it
-  dsh-plugin-exa/         @1outres/dsh-plugin-exa — Exa web search and fetch provider and its settings page
-  dsh-plugin-inbox/       @1outres/dsh-plugin-inbox — inbox view of sessions with settle, snooze and auto-settle
-  dsh-plugin-mobile/      @1outres/dsh-plugin-mobile — phone refinements, keyboard fit, PWA service worker
+                          @loutres/dsh-plugin-edit-message — edit a sent message and restart from it
+  dsh-plugin-exa/         @loutres/dsh-plugin-exa — Exa web search and fetch provider and its settings page
+  dsh-plugin-inbox/       @loutres/dsh-plugin-inbox — inbox view of sessions with settle, snooze and auto-settle
+  dsh-plugin-mobile/      @loutres/dsh-plugin-mobile — phone refinements, keyboard fit, PWA service worker
   dsh-plugin-model-picker/
-                          @1outres/dsh-plugin-model-picker — searchable composer model picker
-  dsh-plugin-mode-memory/ @1outres/dsh-plugin-mode-memory — per-project agent preset memory
-  dsh-plugin-notify/      @1outres/dsh-plugin-notify — browser notifications and Host-sent Web Push
-  dsh-plugin-playwright/  @1outres/dsh-plugin-playwright — isolated Playwright browser per session
-  dsh-plugin-remote/      @1outres/dsh-plugin-remote — remote SSH tools, password cards, interactive sessions
-  dsh-plugin-restart/     @1outres/dsh-plugin-restart — Creator tool that restarts the Harness and resumes the asking session
-  dsh-plugin-scratchpad/  @1outres/dsh-plugin-scratchpad — scratch directories as workspaces
-  dsh-plugin-task-board/  @1outres/dsh-plugin-task-board — per-project task board, /task command and task_board tool
+                          @loutres/dsh-plugin-model-picker — searchable composer model picker
+  dsh-plugin-mode-memory/ @loutres/dsh-plugin-mode-memory — per-project agent preset memory
+  dsh-plugin-notify/      @loutres/dsh-plugin-notify — browser notifications and Host-sent Web Push
+  dsh-plugin-playwright/  @loutres/dsh-plugin-playwright — isolated Playwright browser per session
+  dsh-plugin-remote/      @loutres/dsh-plugin-remote — remote SSH tools, password cards, interactive sessions
+  dsh-plugin-restart/     @loutres/dsh-plugin-restart — Creator tool that restarts the Harness and resumes the asking session
+  dsh-plugin-scratchpad/  @loutres/dsh-plugin-scratchpad — scratch directories as workspaces
+  dsh-plugin-task-board/  @loutres/dsh-plugin-task-board — per-project task board, /task command and task_board tool
+  dsh-plugin-workspace-picker/
+                          @loutres/dsh-plugin-workspace-picker — searchable new session workspace menu
 serial-agent/             dsh-serial-agent — Go daemon that serves client PC serial ports to the remote plugin (Nix flake)
 test/
   packages.test.ts        repository conventions every package follows
+  imports.test.ts         every host source declares the DSH packages it loads
+  link-profile.test.ts    profile name checks and the links to add
   new-plugin.test.ts      plugin generator
 scripts/
   build.mjs               esbuild host/client/standalone build + client wrapper
+  link-profile.mjs        links the bundle and the checkout root into a profile
   new-plugin.mjs          plugin generator
 ```
 

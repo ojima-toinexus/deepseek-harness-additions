@@ -18,6 +18,7 @@ describe("service worker route", () => {
     const route = createWorkerRoute("console.log('worker')")
     expect(route.kind).toBe("exact")
     expect(route.path).toBe("/dsh-mobile-sw.js")
+    expect(route.auth).toBe("anonymous")
 
     const response = await route.resource(new Request("http://localhost/dsh-mobile-sw.js"))
     expect(response.status).toBe(200)

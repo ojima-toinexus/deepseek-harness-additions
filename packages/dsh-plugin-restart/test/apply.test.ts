@@ -1,6 +1,6 @@
 import type { Agent } from "@deepseek-ai/dsh-agent"
 import type { UserMessage } from "@deepseek-ai/dsh-llm"
-import type { ToolDefinition, ToolRegistrationOptions } from "@deepseek-ai/dsh-tools"
+import type { AgentToolRegistry } from "@deepseek-ai/dsh-tools/pipeline"
 import { describe, expect, it, vi } from "vitest"
 import { Config } from "../src/config"
 import type { ResumeRecord } from "../src/contract"
@@ -12,7 +12,9 @@ interface ContextOptions {
   inject?: "now" | "later"
   record?: ResumeRecord
   preset?: string
+  origin?: "subagent"
   rootId?: string
+  rootUnavailable?: boolean
   resolve?: { agent: Agent } | { error: { message: string } }
 }
 
@@ -22,15 +24,12 @@ function createContext(options: ContextOptions = {}) {
   const info: string[] = []
   const warn: string[] = []
   const disposers: (() => void)[] = []
-  const listeners = new Map<string, (...args: never[]) => unknown>()
+  const listeners = new Map<string, ((...args: never[]) => unknown)[]>()
   const records = new Map<string, ResumeRecord>()
   if (options.record !== undefined) records.set("pending", options.record)
   const opened: unknown[] = []
   const closed: number[] = []
-  const registered: {
-    definition: ToolDefinition
-    options: ToolRegistrationOptions | undefined
-  }[] = []
+  let included: AgentToolRegistry | undefined
   const followups: UserMessage[] = []
   const resolved: string[] = []
   const injected: string[][] = []
@@ -41,7 +40,7 @@ function createContext(options: ContextOptions = {}) {
 
   const agent = {
     id: "a1",
-    session: { id: "s1" },
+    session: { id: "s1", header: { origin: options.origin } },
     status: "idle",
     ctx: {},
     followup: (message: UserMessage) => {
@@ -97,8 +96,10 @@ function createContext(options: ContextOptions = {}) {
       if (typeof dispose === "function") disposers.push(dispose)
     },
     on: (event: string, listener: (...args: never[]) => unknown) => {
-      listeners.set(event, listener)
-      return () => listeners.delete(event)
+      const listenersOfEvent = listeners.get(event) ?? []
+      listenersOfEvent.push(listener)
+      listeners.set(event, listenersOfEvent)
+      return () => {}
     },
     get: (service: string): unknown => {
       if (service === "appExit") return options.appExit === false ? undefined : exit
@@ -114,8 +115,9 @@ function createContext(options: ContextOptions = {}) {
       else callback(webCtx)
     },
     tools: {
-      register: (definition: ToolDefinition, registration: ToolRegistrationOptions | undefined) => {
-        registered.push({ definition, options: registration })
+      include: (registry: AgentToolRegistry) => {
+        included = registry
+        return () => {}
       },
     },
     agents: {
@@ -126,7 +128,12 @@ function createContext(options: ContextOptions = {}) {
       composedPreset: () => options.preset ?? "cordis",
     },
     subagents: {
-      rootOf: () => ({ id: options.rootId ?? agent.id }),
+      rootOf: () => {
+        if (options.rootUnavailable === true) {
+          throw new Error("agent has no active runtime owner")
+        }
+        return { id: options.rootId ?? agent.id }
+      },
     },
     storageDomain: {
       open: async (spec: unknown) => {
@@ -143,9 +150,9 @@ function createContext(options: ContextOptions = {}) {
   return {
     ctx,
     agent,
+    included: () => included,
     opened,
     closed,
-    registered,
     followups,
     resolved,
     injected,
@@ -201,27 +208,48 @@ describe("restart host entry", () => {
   it("registers the restart tool for a root Creator session", async () => {
     const fixture = createContext()
     await run(fixture)
-    expect(fixture.registered).toHaveLength(1)
-    const registration = fixture.registered[0]
-    expect(registration?.definition.name).toBe("restart_harness")
-    expect(await registration?.options?.when?.({ agent: fixture.agent } as never)).toBe(true)
+    expect(
+      fixture
+        .included()
+        ?.getAll()
+        .map((tool) => tool.name),
+    ).toEqual(["restart_harness"])
+    expect(fixture.included()?.get("restart_harness", fixture.agent)).toBeDefined()
   })
 
   it("withholds the tool when the launcher cannot end the process", async () => {
     const fixture = createContext({ appExit: false })
     await run(fixture)
     expect(fixture.warn.join(" ")).toContain("appExit")
-    expect(await fixture.registered[0]?.options?.when?.({ agent: fixture.agent } as never)).toBe(
-      false,
-    )
+    expect(fixture.included()?.get("restart_harness", fixture.agent)).toBeUndefined()
   })
 
   it("withholds the tool from a sub-agent", async () => {
+    const fixture = createContext({ origin: "subagent", rootId: "root" })
+    await run(fixture)
+    expect(fixture.included()?.get("restart_harness", fixture.agent)).toBeUndefined()
+  })
+
+  it("lets a sub-agent start before its tree root is known", async () => {
+    const fixture = createContext({ origin: "subagent", rootUnavailable: true })
+    await run(fixture)
+
+    for (const listener of fixture.listeners.get("agent/created") ?? []) {
+      listener({ agent: fixture.agent } as never)
+    }
+
+    expect(fixture.included()?.get("restart_harness", fixture.agent)).toBeUndefined()
+  })
+
+  it("refuses a caller whose tree root is another agent", async () => {
     const fixture = createContext({ rootId: "root" })
     await run(fixture)
-    expect(await fixture.registered[0]?.options?.when?.({ agent: fixture.agent } as never)).toBe(
-      false,
-    )
+    await expect(
+      fixture
+        .included()
+        ?.get("restart_harness", fixture.agent)
+        ?.execute({}, { agent: fixture.agent, concludeTurn: vi.fn() } as never),
+    ).rejects.toThrow(/sub-agent/)
   })
 
   it("listens for disposed agents", async () => {
@@ -234,10 +262,13 @@ describe("restart host entry", () => {
     const fixture = createContext()
     await run(fixture)
     const concludeTurn = vi.fn()
-    await fixture.registered[0]?.definition.execute({ resume_note: "check the log" }, {
-      agent: fixture.agent,
-      concludeTurn,
-    } as never)
+    await fixture
+      .included()
+      ?.get("restart_harness", fixture.agent)
+      ?.execute({ resume_note: "check the log" }, {
+        agent: fixture.agent,
+        concludeTurn,
+      } as never)
     await flush()
     expect(fixture.records.get("pending")).toEqual({
       sessionId: "s1",

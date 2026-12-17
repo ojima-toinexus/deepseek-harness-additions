@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto"
 import type { Context } from "@deepseek-ai/cordis"
-import type { Agent } from "@deepseek-ai/dsh-agent"
 import type { CommandDefinition } from "@deepseek-ai/dsh-commands"
 import type { Session } from "@deepseek-ai/dsh-session"
 import type { ToolDefinition } from "@deepseek-ai/dsh-tools"
@@ -19,7 +18,7 @@ import { createNodeFileSystem } from "./host/node-fs"
 import { createProjectResolver } from "./host/project"
 import { TaskBoardRemoteService } from "./host/remote"
 import { createTaskBoardService } from "./host/service"
-import { createSessionDirectory } from "./host/session-directory"
+import { createSessionDirectory, type SessionDirectoryPorts } from "./host/session-directory"
 import { createBoardStore } from "./host/store"
 import { createTaskBoardTool } from "./host/tool"
 
@@ -50,21 +49,14 @@ interface WorkspaceRegistryLike {
   list(): readonly WorkspaceEntry[]
 }
 
-interface SessionQueryLike {
-  inspectSession<T>(sessionId: string, read: (session: Session) => T): Promise<T>
-}
+type SessionQueryLike = SessionDirectoryPorts["sessionQuery"]
 
-interface WorkingDirectoryLike {
+type WorkingDirectoryLike = SessionDirectoryPorts["workingDirectory"] & {
   get(session: Session): string
 }
 
-interface AgentsLike {
-  get(sessionId: string): Agent | undefined
-}
-
-interface SubagentsLike {
-  rootOf(agent: Agent): Agent
-}
+type AgentsLike = SessionDirectoryPorts["agents"]
+type SubagentsLike = SessionDirectoryPorts["subagents"]
 
 interface ToolsLike {
   register(definition: ToolDefinition): () => void

@@ -110,7 +110,7 @@ function QuickActions(props: SessionRowProps & { target: MenuTarget; title: stri
       {props.renderFactorySlot("contextMenu.button", {
         target,
         label: t("action.more", { title }),
-        className: "dsh-inbox-icon-button",
+        size: "row",
       })}
     </span>
   )

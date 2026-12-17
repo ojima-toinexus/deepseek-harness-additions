@@ -4,6 +4,7 @@ import { WORKER_SCRIPT_PATH } from "../worker/sw/protocol"
 export interface WebResourceRoute {
   kind: "exact"
   path: string
+  auth: "anonymous"
   resource: (request: Request) => Promise<Response>
 }
 
@@ -31,6 +32,7 @@ export function createWorkerRoute(script: Uint8Array | string): WebResourceRoute
   return {
     kind: "exact",
     path: WORKER_SCRIPT_PATH,
+    auth: "anonymous",
     resource: async () => new Response(body, { headers: WORKER_HEADERS }),
   }
 }

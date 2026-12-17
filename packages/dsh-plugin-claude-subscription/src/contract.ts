@@ -142,6 +142,12 @@ export interface PluginSettings {
   readIdleTimeoutSeconds: number
 }
 
+/** Starts timers. Tests pass one that only moves when they say so. */
+export interface Timers {
+  /** Runs `callback` after `ms`. The returned function stops that wait. */
+  after(ms: number, callback: () => void): () => void
+}
+
 /** Everything the process runner needs from outside. Tests pass fakes. */
 export interface NativeDeps {
   subprocess: Pick<SubprocessRuntime, "spawn" | "resolveExecutable">
@@ -150,6 +156,8 @@ export interface NativeDeps {
   settings(): PluginSettings
   /** The harness's own environment, used to detect conflicting overrides. */
   processEnv(): Env
+  /** Bounds the idle wait of a call. */
+  timers: Timers
   /** Absolute path of the built inert MCP server script. */
   inertMcpPath: string
   /** Absolute path of the Node binary that runs that script. */

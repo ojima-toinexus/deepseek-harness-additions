@@ -74,6 +74,7 @@ export function registerTargetTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_target_add",
+      host: "explicit",
       description: addDescription,
       parameters: {
         name: {
@@ -234,6 +235,7 @@ export function registerTargetTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_target_list",
+      host: "independent",
       description: listDescription,
       parameters: {},
       output: {
@@ -276,6 +278,7 @@ export function registerTargetTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_target_remove",
+      host: "explicit",
       description: removeDescription,
       parameters: { name: targetParameter },
       output: {

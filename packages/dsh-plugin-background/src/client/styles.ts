@@ -47,7 +47,7 @@ const ON = 'html[data-dsh-background="on"]'
  *   `fullscreen`, which the Harness always uses below 768px), and its floating
  *   tabs (`data-dockkit-float`);
  * - the Harness navigation drawer below 768px, which
- *   `@1outres/dsh-plugin-mobile` marks on the root with `data-dsh-mobile`.
+ *   `@loutres/dsh-plugin-mobile` marks on the root with `data-dsh-mobile`.
  */
 export const OPAQUE_SURFACES: readonly string[] = [
   `${ON} [data-shortcut-modal="settings"]`,

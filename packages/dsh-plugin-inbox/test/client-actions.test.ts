@@ -10,7 +10,11 @@ const NEW: InboxMark = { settledAt: 9, returnedAt: 5, snoozedAt: null, snoozedUn
 
 function harness(result: InboxOutcome<InboxMark> = { status: "ok", value: NEW }) {
   const state = createStore<InboxState>({
-    snapshot: { marks: { a: OLD }, settings: { autoSettleDays: 7 } },
+    snapshot: {
+      marks: { a: OLD },
+      settings: { autoSettleDays: 7 },
+      capabilities: { contentSearch: true },
+    },
     error: null,
   })
   const bridge = {

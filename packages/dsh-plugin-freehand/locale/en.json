@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Freehand",
+    "description": "Runs agents of the freehand preset the Freehand way: one bash tool, a short prompt, and a context the model edits itself as a transcript.json file. After each command, one line shows the turn, the tokens, the cost, and the time so far."
+  }
+}

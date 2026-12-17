@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-remote).
-# The @1outres/dsh-plugins bundle inserts the same "remote" row, so select
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-remote).
+# The @loutres/dsh-plugins bundle inserts the same "remote" row, so select
 # one bundle or the other, never both.
 - insert:
     - id: remote
-      name: "@1outres/dsh-plugin-remote"
+      name: "@loutres/dsh-plugin-remote"

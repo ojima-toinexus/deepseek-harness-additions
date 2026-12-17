@@ -1,8 +1,16 @@
+import { createMuteRegistry, MUTE_SERVICE } from "../shared/mute"
 import { diffStatus, formatNotice, shouldNotify } from "../shared/notify"
 import type { PwaClickMessage, PwaNotificationData } from "../shared/protocol"
 import { OPEN_SESSION_PARAM, PWA_CLICK_MESSAGE } from "../shared/protocol"
-import type { NoticeSpec } from "../shared/types"
+import type { NoticeKind, NoticeSpec } from "../shared/types"
+import {
+  ACTIVITY_RETRY,
+  type ActivityRemote,
+  createActivityBridge,
+  holdsForSubagents,
+} from "./activity"
 import { CONFIG_NAMESPACE, normalizeConfig } from "./config"
+import { ACTIVITY_NAMESPACE, NOTIFY_CONTRIBUTION, PLUGIN_ID, PUSH_NAMESPACE } from "./contribution"
 import { en, ja } from "./i18n"
 import { createBrowserPushEnvironment, createPushController, type HostPushRemote } from "./push"
 import { type Notifier, SettingsPage } from "./SettingsPage"
@@ -20,6 +28,7 @@ import type { ClientContext, NotifyConfig, SessionStatusMap, Translate } from ".
 export const inject = [
   "sessions",
   "uiSession",
+  "uiSession.sessionStatus",
   "uiWorkspace",
   "locale",
   "configForms",
@@ -27,52 +36,19 @@ export const inject = [
   "remote",
 ]
 
-const PLUGIN_ID = "@1outres/dsh-plugin-notify"
 const TEST_TAG = `${PLUGIN_ID}:test`
-const PUSH_NAMESPACE = "remote.notifyPush"
-
-const jsonCodec = {
-  mode: "strict" as const,
-  typeSymbol: `${PLUGIN_ID}/json`,
-  create: () => ({ parse: (value: unknown) => value }),
-}
-
-function parameter(name: string) {
-  return { name, wire: name, source: "json" as const, codec: jsonCodec }
-}
-
-function descriptor(name: string, parameters: readonly ReturnType<typeof parameter>[] = []) {
-  return {
-    id: `${PLUGIN_ID}#${name}`,
-    service: "notifyPush",
-    namespace: "notifyPush",
-    method: name,
-    invocation: { kind: "direct" as const },
-    parameters,
-    result: jsonCodec,
-  }
-}
-
-const contribution = {
-  package: PLUGIN_ID,
-  descriptors: [
-    descriptor("publicKey"),
-    descriptor("subscribe", [parameter("subscription")]),
-    descriptor("unsubscribe", [parameter("endpoint")]),
-    descriptor("presence", [parameter("endpoint"), parameter("visible"), parameter("focused")]),
-    descriptor("status", [parameter("endpoint")]),
-    descriptor("test", [parameter("endpoint")]),
-  ],
-}
 
 /**
  * Browser half. It mirrors the Session status map into notifications and owns
  * the per-device Web Push subscription. When push is on, the Host is the only
  * source of notifications for this device and the page only closes resolved
- * ones.
+ * ones. A finished turn waits for the subagents of its Session, as the Host
+ * activity stream reports them.
  */
 export async function apply(ctx: ClientContext): Promise<void> {
   const t = ctx.locale.bind(CONFIG_NAMESPACE)
+  const mute = createMuteRegistry()
+  ctx.provide(MUTE_SERVICE, mute.service)
 
   ctx.effect(() => ctx.locale.register(CONFIG_NAMESPACE, { en, ja }), "notify: dictionaries")
 
@@ -87,10 +63,14 @@ export async function apply(ctx: ClientContext): Promise<void> {
     }
   }, "notify: stylesheet")
 
-  await ctx.remote.$mount(contribution)
+  await ctx.remote.$mount(NOTIFY_CONTRIBUTION)
   const pushRemote = ctx.get(PUSH_NAMESPACE) as HostPushRemote | undefined
   if (pushRemote === undefined) {
     throw new Error("The notify push namespace is not mounted")
+  }
+  const activityRemote = ctx.get(ACTIVITY_NAMESPACE) as ActivityRemote | undefined
+  if (activityRemote === undefined) {
+    throw new Error("The notify activity namespace is not mounted")
   }
 
   const form = ctx.configForms.get<NotifyConfig>(CONFIG_NAMESPACE)
@@ -116,6 +96,9 @@ export async function apply(ctx: ClientContext): Promise<void> {
   }, "notify: configuration")
 
   ctx.effect(() => pushController.start(), "notify: push presence")
+
+  const activity = createActivityBridge({ remote: activityRemote, retry: ACTIVITY_RETRY })
+  ctx.effect(() => activity.start(), "notify: subagent activity")
 
   const openSession = (sessionId: string) => {
     if (sessionId.length === 0) return
@@ -214,6 +197,11 @@ export async function apply(ctx: ClientContext): Promise<void> {
     return row !== undefined && row.origin !== "subagent"
   }
 
+  const notifies = (sessionId: string, kind: NoticeKind) =>
+    isListed(sessionId) &&
+    mute.allows(sessionId, kind) &&
+    !holdsForSubagents(config, activity.state.getSnapshot(), sessionId, kind)
+
   const titleOf = (sessionId: string) => {
     const row = rowOf(sessionId)
     return row?.title ?? row?.displayTitle ?? ""
@@ -228,7 +216,7 @@ export async function apply(ctx: ClientContext): Promise<void> {
       approval: config.approval,
       question: config.question,
       completion: config.completion,
-      notifySession: isListed,
+      notifies,
     })
     previous = next
     for (const tag of diff.closed) void close(tag)

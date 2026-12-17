@@ -27,7 +27,7 @@ export interface DisplayLocale {
   [key: string]: unknown
 }
 
-export const SCOPE = "@1outres"
+export const SCOPE = "@loutres"
 export const BUNDLE_DIRECTORY = "dsh-plugins"
 export const PLUGIN_PREFIX = "dsh-plugin-"
 export const REPOSITORY_URL = "git+https://github.com/1outres/my-dsh-plugins.git"
@@ -136,12 +136,36 @@ export function pluginManifestProblems(directory: string, directoryName: string)
   if (hasClient && manifest.exports?.["./client"] !== "./lib/client.js") {
     problems.push("exports ./client is not ./lib/client.js")
   }
+  problems.push(...hostEntryExportProblems(directory, manifest))
   for (const keyword of missingFrom(manifest.keywords, ["dsh", "dsh-plugin", "deepseek-harness"])) {
     problems.push(`keywords lack ${keyword}`)
   }
   const patch = readFileSync(join(directory, "cordis.patch.yml"), "utf8")
   const row = `    - id: ${rowIdOf(directoryName)}\n      name: "${manifest.name}"`
   if (!patch.includes(row)) problems.push("cordis.patch.yml does not insert its own row")
+  return problems
+}
+
+const FIXED_EXPORTS = new Set([".", "./client", "./locale/*.json", "./icon", "./package.json"])
+
+export function hostEntryExportProblems(directory: string, manifest: PackageManifest): string[] {
+  const problems: string[] = []
+  const exported = new Set<string>()
+  for (const [key, target] of Object.entries(manifest.exports ?? {})) {
+    if (FIXED_EXPORTS.has(key)) continue
+    const name = key.slice(2)
+    exported.add(name)
+    if (target !== `./lib/${name}.js`) problems.push(`exports ${key} is not ./lib/${name}.js`)
+    if (!existsSync(join(directory, "src", "entries", `${name}.ts`))) {
+      problems.push(`exports ${key} has no src/entries/${name}.ts`)
+    }
+  }
+  const entriesDirectory = join(directory, "src", "entries")
+  const entries = existsSync(entriesDirectory) ? readdirSync(entriesDirectory) : []
+  for (const file of entries.filter((entry) => entry.endsWith(".ts"))) {
+    const name = file.slice(0, -3)
+    if (!exported.has(name)) problems.push(`src/entries/${file} has no ./${name} export`)
+  }
   return problems
 }
 

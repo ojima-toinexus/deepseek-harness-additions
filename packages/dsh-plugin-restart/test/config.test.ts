@@ -4,7 +4,7 @@ import { Config, resolveConfig } from "../src/config"
 describe("restart config", () => {
   it("defaults to the Creator presets, exit code 75 and a short window", () => {
     expect(Config({})).toEqual({
-      presets: ["cordis", "creator-ptc"],
+      presets: ["cordis", "creator-ptc", "freehand-creator"],
       exitCode: 75,
       resumeWithinMinutes: 10,
       forceExitAfterMs: 15000,

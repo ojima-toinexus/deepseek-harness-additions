@@ -11,6 +11,7 @@ import type {
   PreparedRequest,
   Relay,
   RunNative,
+  Timers,
 } from "../contract"
 import { FailureCode, NativeFailure } from "../errors"
 import { turnArgv } from "./argv"
@@ -43,6 +44,7 @@ interface TurnContext {
   settings: PluginSettings
   processEnv: Env
   idleMs: number
+  timers: Timers
   cwd: string
   executable: string
   files: RequestFiles
@@ -209,6 +211,7 @@ async function* runProcess(
   const channel = new NativeChannel(handle, {
     idleMs: context.idleMs,
     signal,
+    timers: context.timers,
     redact: (text) => withoutRelayRoute(text, relay.url),
   })
   const stderrTail = () => channel.stderrTail()
@@ -262,6 +265,7 @@ export const runNative: RunNative = async function* (request, signal, deps) {
     settings,
     processEnv,
     idleMs,
+    timers: deps.timers,
     cwd,
     executable,
     files,

@@ -23,7 +23,7 @@ export const PANEL_ID = "task-board"
 const PANEL_ORDER = 20
 const HEADER_ORDER = -4
 const CLOCK_STEP_MS = 60_000
-const PLUGIN_ID = "@1outres/dsh-plugin-task-board"
+const PLUGIN_ID = "@loutres/dsh-plugin-task-board"
 
 export function apply(ctx: ClientContext): void {
   const t = ctx.locale.bind(NAMESPACE)
@@ -123,7 +123,6 @@ export function apply(ctx: ClientContext): void {
           available: (session) => session.sessionId.length > 0,
           ui: {
             kind: "popupSelect",
-            searchMode: "substring",
             searchLabels: () => ({
               placeholder: t("task.searchPlaceholder"),
               empty: t("task.empty"),

@@ -105,6 +105,7 @@ export async function waitFor(predicate: () => boolean, timeoutMs = 2000): Promi
 export interface UpgradeHost {
   baseUrl: string
   host: SerialGatewayHost
+  admission: Map<string, unknown>
   close: () => Promise<void>
 }
 
@@ -115,6 +116,7 @@ export async function createUpgradeHost(): Promise<UpgradeHost> {
     string,
     (req: IncomingMessage, socket: Duplex, head: Buffer) => void | Promise<void>
   >()
+  const admission = new Map<string, unknown>()
   const sockets = new Set<Duplex>()
   server.on("connection", (socket) => {
     sockets.add(socket)
@@ -136,9 +138,11 @@ export async function createUpgradeHost(): Promise<UpgradeHost> {
   }
   return {
     baseUrl: `ws://127.0.0.1:${String(address.port)}`,
+    admission,
     host: {
       registerUpgrade(route) {
         routes.set(route.path, route.handler)
+        admission.set(route.path, route.auth)
         return () => routes.delete(route.path)
       },
     },

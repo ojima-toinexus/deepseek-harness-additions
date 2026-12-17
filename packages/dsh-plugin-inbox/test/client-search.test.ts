@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { attentionCount, searchRows } from "../src/client/search"
+import { attentionCount, contentQuery, searchRows } from "../src/client/search"
 import type { SessionListState, SessionStatus } from "../src/client/types"
 import type { InboxRow, InboxView } from "../src/client/view-model"
 
@@ -12,6 +12,7 @@ function row(id: string, title: string | null, workspace: string | null = null):
     status: { kind: "idle" },
     attention: false,
     selected: false,
+    group: null,
     placement: {
       section: "active",
       returnedAt: 0,
@@ -30,7 +31,15 @@ const VIEW: InboxView = {
     snoozed: [],
     settled: [row("s", "Old cleanup", "mni-cloud")],
   },
-  count: 4,
+  groups: [
+    {
+      id: "bot:x",
+      label: "X",
+      rows: [{ ...row("g", "Bot task", "mni-cloud"), group: { id: "bot:x", label: "X" } }],
+      attention: 0,
+    },
+  ],
+  count: 5,
   attention: 0,
 }
 
@@ -48,6 +57,7 @@ describe("searchRows", () => {
     )
     expect(results.map((result) => [result.row.id, result.snippet])).toEqual([
       ["a", null],
+      ["g", null],
       ["s", null],
       ["b", "mni was mentioned"],
     ])
@@ -59,6 +69,20 @@ describe("searchRows", () => {
 
   it("matches nothing for a blank query", () => {
     expect(searchRows(VIEW, "   ", [], 20)).toEqual([])
+  })
+})
+
+describe("contentQuery", () => {
+  it("sends the trimmed query when message search is on", () => {
+    expect(contentQuery("  webhook  ", true)).toBe("webhook")
+  })
+
+  it("sends nothing when message search is off", () => {
+    expect(contentQuery("webhook", false)).toBeNull()
+  })
+
+  it("sends nothing for a blank query", () => {
+    expect(contentQuery("   ", true)).toBeNull()
   })
 })
 

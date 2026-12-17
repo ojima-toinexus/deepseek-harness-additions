@@ -53,16 +53,16 @@ export const TODAY_CSS = `
 .dsh-today-label-short {
   display: none;
 }
-[data-slot="sidebar.footer.action"]:has(> [${QUICK_START_ATTR}]:not(.dsh-today-footer)) > .dsh-today-footer .dsh-today-label-full {
+[data-slot="sidebar.footer.action"]:has([${QUICK_START_ATTR}]:not(.dsh-today-footer)) .dsh-today-footer .dsh-today-label-full {
   display: none;
 }
-[data-slot="sidebar.footer.action"]:has(> [${QUICK_START_ATTR}]:not(.dsh-today-footer)) > .dsh-today-footer .dsh-today-label-short {
+[data-slot="sidebar.footer.action"]:has([${QUICK_START_ATTR}]:not(.dsh-today-footer)) .dsh-today-footer .dsh-today-label-short {
   display: inline;
 }
-[${QUICK_START_ATTR}] ~ .dsh-today-footer[${QUICK_START_ATTR}]:not([data-rail]) {
+[data-slot="sidebar.footer.action"] > [data-slot-item]:has(> [${QUICK_START_ATTR}]) ~ [data-slot-item] > .dsh-today-footer[${QUICK_START_ATTR}]:not([data-rail]) {
   position: relative;
 }
-[${QUICK_START_ATTR}] ~ .dsh-today-footer[${QUICK_START_ATTR}]:not([data-rail])::before {
+[data-slot="sidebar.footer.action"] > [data-slot-item]:has(> [${QUICK_START_ATTR}]) ~ [data-slot-item] > .dsh-today-footer[${QUICK_START_ATTR}]:not([data-rail])::before {
   content: "";
   position: absolute;
   left: 0;
@@ -71,7 +71,7 @@ export const TODAY_CSS = `
   width: 1px;
   background: var(--dsw-alias-border-l3);
 }
-:has(> [data-slot="sidebar.footer.action"] > [${QUICK_START_ATTR}][data-rail] ~ [${QUICK_START_ATTR}][data-rail]) {
+:has(> [data-slot="sidebar.footer.action"] > [data-slot-item]:has(> [${QUICK_START_ATTR}][data-rail]) ~ [data-slot-item]:has(> [${QUICK_START_ATTR}][data-rail])) {
   flex-direction: column;
   align-items: center;
   gap: 4px;

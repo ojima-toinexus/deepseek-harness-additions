@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Edit message",
-    "description": "Adds an Edit button beside Copy on your sent messages. Sending the edited text restarts the conversation from just before that message and archives the old one. Files are not reverted."
+    "description": "Adds an Edit action to your sent messages. It opens a dialog with the message text. Sending the edited text restarts the conversation from just before that message and archives the old one. Files are not reverted."
   }
 }

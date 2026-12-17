@@ -51,8 +51,8 @@ function harness(values: Partial<AdvisorFormValues> = {}) {
       },
     },
     remote: {
-      session: {
-        modelCatalog: async (): Promise<RemoteResult<ModelCatalog>> => {
+      models: {
+        catalog: async (): Promise<RemoteResult<ModelCatalog>> => {
           catalogCalls += 1
           return { ok: true, value: CATALOG }
         },
@@ -79,7 +79,7 @@ function harness(values: Partial<AdvisorFormValues> = {}) {
 
 describe("advisor client half", () => {
   it("declares the services the page needs", () => {
-    expect(inject).toEqual(["slots", "locale", "configForms", "remote", "remote.session"])
+    expect(inject).toEqual(["slots", "locale", "configForms", "remote", "remote.models"])
   })
 
   it("translates the same keys in en and ja", () => {

@@ -15,6 +15,7 @@ export function registerExecTool(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_exec",
+      host: "explicit",
       description,
       parameters: {
         target: { type: "string", required: true, description: "Registered target name." },

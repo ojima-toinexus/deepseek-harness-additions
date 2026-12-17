@@ -214,7 +214,7 @@ describe("daily-workspace browser half", () => {
     const h = createHarness()
     apply(h.ctx)
     expect(h.locales).toEqual([NAMESPACE])
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-daily-workspace")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-daily-workspace")
     h.dispose()
     expect(h.registrations).toEqual([])
     expect(h.locales).toEqual([])

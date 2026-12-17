@@ -5,7 +5,7 @@ import { diffStatus } from "../src/shared/notify"
 
 interface FakeSession {
   readonly id: string
-  readonly header: { readonly origin?: "subagent" }
+  readonly header: { readonly origin?: "subagent" | "side" | "rewind" }
 }
 
 function createHost(
@@ -214,6 +214,16 @@ describe("SessionStatusWatcher", () => {
 
     expect(next).toHaveBeenCalledTimes(1)
     expect(watcher.getSnapshot().size).toBe(0)
+  })
+
+  it("counts a side conversation as a top-level Session", async () => {
+    const host = createHost({ sessions: { side: { id: "side", header: { origin: "side" } } } })
+    const watcher = new SessionStatusWatcher(host.ctx)
+    watcher.attach()
+
+    void host.emit("api-session/status", "side", true)
+
+    expect(watcher.getSnapshot().get("side")?.running).toBe(true)
   })
 
   it("drops a removed Session and closes its pending notifications", async () => {

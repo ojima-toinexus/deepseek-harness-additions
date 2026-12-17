@@ -134,6 +134,7 @@ export interface SessionReadResult {
   count: number
   totalLines: number
   lines: string[]
+  reason?: SessionBoundary
 }
 
 /** A prompt the host puts on the tool call card. It never carries secret values. */

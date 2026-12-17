@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-claude-usage
+# @loutres/dsh-plugin-claude-usage
 
 Shows the remaining Claude subscription usage as a row in the DeepSeek Harness
 sidebar footer.
@@ -12,11 +12,11 @@ absent, this plugin stays inactive, and no row is shown.
 Install it with the provider:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-claude-subscription
-dsh plugin add @1outres/dsh-plugin-claude-usage
+dsh plugin add @loutres/dsh-plugin-claude-subscription
+dsh plugin add @loutres/dsh-plugin-claude-usage
 ```
 
-Or install the [`@1outres/dsh-plugins`](../dsh-plugins) bundle, which inserts
+Or install the [`@loutres/dsh-plugins`](../dsh-plugins) bundle, which inserts
 both rows.
 
 ## Sidebar footer
@@ -44,6 +44,6 @@ row.
 
 ## Requirements
 
-- DeepSeek Harness `>=0.2.2-rc.5 <0.3.0`.
+- DeepSeek Harness `>=0.3.0-rc.3 <0.4.0`.
 - The `claude-subscription` plugin, enabled and logged in.
 - The official Claude Code CLI, as the provider requires.

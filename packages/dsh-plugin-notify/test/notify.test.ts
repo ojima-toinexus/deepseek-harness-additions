@@ -143,11 +143,30 @@ describe("diffStatus", () => {
     expect(diffStatus(previous, next, ALL).closed).toEqual([noticeTag("s1", "approval")])
   })
 
-  it("filters Sessions through notifySession", () => {
+  it("filters Sessions through notifies", () => {
     const next = map({ sub: status({ pendingInteraction: approval() }) })
-    const diff = diffStatus(undefined, next, { ...ALL, notifySession: (id) => id !== "sub" })
+    const diff = diffStatus(undefined, next, { ...ALL, notifies: (id) => id !== "sub" })
 
     expect(diff.opened).toEqual([])
+  })
+
+  it("passes the notice kind to notifies", () => {
+    const previous = map({ s1: status({ running: true }) })
+    const next = map({ s1: status({ running: false, pendingInteraction: approval() }) })
+    const diff = diffStatus(previous, next, {
+      ...ALL,
+      notifies: (_id, kind) => kind !== "completion",
+    })
+
+    expect(diff.opened.map((event) => event.kind)).toEqual(["approval"])
+  })
+
+  it("still closes a notice whose kind notifies rejects", () => {
+    const previous = map({ s1: status({ pendingInteraction: approval() }) })
+    const next = map({ s1: status() })
+    const diff = diffStatus(previous, next, { ...ALL, notifies: () => false })
+
+    expect(diff.closed).toEqual([noticeTag("s1", "approval")])
   })
 
   it("ignores unknown interaction kinds", () => {
@@ -261,5 +280,13 @@ describe("normalizeConfig", () => {
       enabled: false,
       approval: false,
     })
+  })
+
+  it("waits for subagents unless the setting turns it off", () => {
+    expect(DEFAULT_CONFIG.skipCompletionWhileSubagentsRun).toBe(true)
+    expect(normalizeConfig({}).skipCompletionWhileSubagentsRun).toBe(true)
+    expect(
+      normalizeConfig({ skipCompletionWhileSubagentsRun: false }).skipCompletionWhileSubagentsRun,
+    ).toBe(false)
   })
 })

@@ -39,6 +39,7 @@ function recordsOf(session: AdvisedSession): ExecutorRecords {
 export function createAdvisorTool(deps: AdvisorToolDeps): ToolDefinition {
   return defineTool({
     name: "advisor",
+    host: "independent",
     description: ADVISOR_TOOL_DESCRIPTION,
     parameters: {},
     output: {

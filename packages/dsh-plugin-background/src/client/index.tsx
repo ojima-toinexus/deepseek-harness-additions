@@ -8,7 +8,7 @@ import type { BackgroundConfig, ClientContext, ThemeSnapshot } from "./types"
 /** Cordis services required by the browser half. */
 export const inject = ["slots", "locale", "configForms", "theme"]
 
-const PLUGIN_ID = "@1outres/dsh-plugin-background"
+const PLUGIN_ID = "@loutres/dsh-plugin-background"
 const ATTRIBUTE = "data-dsh-background"
 const OVERLAY_TOKEN = "--dsw-alias-bg-overlay"
 

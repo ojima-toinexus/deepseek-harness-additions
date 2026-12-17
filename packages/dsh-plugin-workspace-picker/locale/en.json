@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workspace picker",
+    "description": "Replaces the workspace menu of the new session screen with a searchable one: favorites and recent workspaces come first, each row shows its folder, and typing a path adds a folder with completion."
+  }
+}

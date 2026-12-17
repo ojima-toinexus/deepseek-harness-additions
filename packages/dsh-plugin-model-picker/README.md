@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-model-picker
+# @loutres/dsh-plugin-model-picker
 
 Replace the composer's model selector in the DeepSeek Harness Web UI with one
 that stays usable when several providers list hundreds of models: it opens
@@ -8,11 +8,11 @@ chooses reasoning effort in the same menu.
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-model-picker
+dsh plugin add @loutres/dsh-plugin-model-picker
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `model-picker` row.
 
 ## Using the picker
@@ -82,7 +82,7 @@ profile patch:
 
 ```yaml
 - id: model-picker
-  name: "@1outres/dsh-plugin-model-picker"
+  name: "@loutres/dsh-plugin-model-picker"
   config:
     favorites:
       - provider: orcarouter

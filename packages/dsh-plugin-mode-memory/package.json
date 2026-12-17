@@ -1,6 +1,6 @@
 {
-  "name": "@1outres/dsh-plugin-mode-memory",
-  "version": "0.15.0",
+  "name": "@loutres/dsh-plugin-mode-memory",
+  "version": "0.17.0",
   "description": "Remembers the agent preset each project last used and gives it to new blank DeepSeek Harness sessions of that project.",
   "repository": {
     "type": "git",
@@ -36,17 +36,17 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0",
-    "node": ">=22"
+    "dsh": ">=0.3.0-rc.3 <0.4.0",
+    "node": "^24.22.3"
   },
   "dependencies": {
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0"
+    "@deepseek-ai/cordis": "~4.2.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0"
+    "@deepseek-ai/cordis": "~4.2.1"
   },
   "dsh": {
     "bundle": {

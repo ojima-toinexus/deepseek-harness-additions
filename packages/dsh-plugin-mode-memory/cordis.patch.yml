@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-mode-memory).
-# The @1outres/dsh-plugins bundle inserts the same "mode-memory" row, so select
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-mode-memory).
+# The @loutres/dsh-plugins bundle inserts the same "mode-memory" row, so select
 # one bundle or the other, never both.
 - insert:
     - id: mode-memory
-      name: "@1outres/dsh-plugin-mode-memory"
+      name: "@loutres/dsh-plugin-mode-memory"

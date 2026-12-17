@@ -169,6 +169,7 @@ async function addCommentText(
 export function createTaskBoardTool(deps: TaskBoardToolDeps): ToolDefinition {
   return defineTool({
     name: "task_board",
+    host: "independent",
     description: TASK_BOARD_TOOL_DESCRIPTION,
     parameters: {
       action: {

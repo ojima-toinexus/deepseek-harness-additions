@@ -1,11 +1,11 @@
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react"
-import type { Section } from "../../domain/placement"
+import type { SessionGroup } from "../../domain/groups"
 import type { InboxState } from "../bridge"
-import { type ContentHit, type SearchResult, searchRows } from "../search"
+import { type ContentHit, contentQuery, type SearchResult, searchRows } from "../search"
 import type { Shelf, ShelfState } from "../state/shelves"
 import type { Store } from "../state/store"
 import type { MenuTarget, SelectorHook, StandardProps, Translate } from "../types"
-import { buildInboxView, type InboxRow, type InboxView } from "../view-model"
+import { buildInboxView, type InboxGroupView, type InboxRow, type InboxView } from "../view-model"
 import { ChevronIcon, CloseIcon, SearchIcon } from "./icons"
 import { type RowHandlers, SessionRow } from "./SessionRow"
 
@@ -19,10 +19,12 @@ export interface InboxBrowserInjected {
     readonly shelves: unknown
     readonly menuTarget: unknown
     readonly hidden: unknown
+    readonly groups: unknown
   }
   readonly viewStore: Store<InboxView | null>
   readonly handlers: RowHandlers
   readonly toggleShelf: (shelf: Shelf) => void
+  readonly toggleGroup: (group: string) => void
   readonly showMoreSettled: () => void
   readonly searchContent: (query: string, signal: AbortSignal) => Promise<readonly ContentHit[]>
   readonly clockLabel: (at: number) => string
@@ -38,15 +40,17 @@ export type InboxBrowserProps = StandardProps &
     readonly useShelves: SelectorHook<ShelfState>
     readonly useMenuTarget: SelectorHook<MenuTarget | null>
     readonly useHidden: SelectorHook<ReadonlySet<string>>
+    readonly useGroups: SelectorHook<readonly SessionGroup[]>
     readonly t: Translate
   }
 
 type ContentSearch =
-  | { readonly state: "idle" | "pending"; readonly hits: readonly ContentHit[] }
+  | { readonly state: "idle" | "off" | "pending"; readonly hits: readonly ContentHit[] }
   | { readonly state: "ready"; readonly hits: readonly ContentHit[] }
   | { readonly state: "failed"; readonly hits: readonly ContentHit[]; readonly message: string }
 
 const IDLE_SEARCH: ContentSearch = { state: "idle", hits: [] }
+const OFF_SEARCH: ContentSearch = { state: "off", hits: [] }
 
 function menuSessionOf(target: MenuTarget | null): string | null {
   return target !== null && target.kind === "session" ? target.value.sessionId : null
@@ -58,19 +62,20 @@ function messageOf(error: unknown): string {
 
 function useContentSearch(
   query: string,
+  enabled: boolean,
   search: InboxBrowserInjected["searchContent"],
 ): ContentSearch {
   const [result, setResult] = useState<ContentSearch>(IDLE_SEARCH)
   useEffect(() => {
-    const trimmed = query.trim()
-    if (trimmed === "") {
-      setResult(IDLE_SEARCH)
+    const request = contentQuery(query, enabled)
+    if (request === null) {
+      setResult(enabled ? IDLE_SEARCH : OFF_SEARCH)
       return
     }
     setResult({ state: "pending", hits: [] })
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      search(trimmed, controller.signal).then(
+      search(request, controller.signal).then(
         (hits) => {
           if (!controller.signal.aborted) setResult({ state: "ready", hits })
         },
@@ -85,7 +90,7 @@ function useContentSearch(
       clearTimeout(timer)
       controller.abort()
     }
-  }, [query, search])
+  }, [query, enabled, search])
   return result
 }
 
@@ -100,6 +105,7 @@ export function InboxBrowser(props: InboxBrowserProps) {
   const shelves = props.useShelves((state) => state)
   const menuSession = props.useMenuTarget(menuSessionOf)
   const hidden = props.useHidden((value) => value)
+  const groups = props.useGroups((value) => value)
   const contextMenu = props.useContextMenu()
   const { bindScrollerRef } = props.useSectionScroller()
   const [query, setQuery] = useState("")
@@ -111,8 +117,17 @@ export function InboxBrowser(props: InboxBrowserProps) {
     () =>
       snapshot === null
         ? null
-        : buildInboxView({ list, statuses, workspaces, snapshot, now, panelActive, hidden }),
-    [list, statuses, workspaces, snapshot, now, panelActive, hidden],
+        : buildInboxView({
+            list,
+            statuses,
+            workspaces,
+            snapshot,
+            now,
+            panelActive,
+            hidden,
+            groups,
+          }),
+    [list, statuses, workspaces, snapshot, now, panelActive, hidden, groups],
   )
 
   useEffect(() => {
@@ -125,7 +140,11 @@ export function InboxBrowser(props: InboxBrowserProps) {
     setFocusSearch(false)
   }, [wide, focusSearch])
 
-  const content = useContentSearch(query, props.searchContent)
+  const content = useContentSearch(
+    query,
+    snapshot?.capabilities.contentSearch === true,
+    props.searchContent,
+  )
   const searching = query.trim() !== ""
   const results = useMemo(
     () => (view === null || !searching ? [] : searchRows(view, query, content.hits, SEARCH_LIMIT)),
@@ -184,7 +203,11 @@ export function InboxBrowser(props: InboxBrowserProps) {
     handlers.open(result.row)
   }
   const resultDetail = (result: SearchResult): string =>
-    [t(`section.${result.row.placement.section}`), result.row.workspace, result.snippet]
+    [
+      result.row.group?.label ?? t(`section.${result.row.placement.section}`),
+      result.row.workspace,
+      result.snippet,
+    ]
       .filter((part): part is string => part !== null && part !== "")
       .join(" · ")
 
@@ -259,9 +282,15 @@ export function InboxBrowser(props: InboxBrowserProps) {
               <div className="dsh-inbox-error" role="alert">
                 {t("search.failed", { message: content.message })}
               </div>
-            ) : results.length === 0 ? (
+            ) : null}
+            {content.state !== "pending" && content.state !== "failed" && results.length === 0 ? (
               <div className="dsh-inbox-empty" role="status">
                 {t("search.empty")}
+              </div>
+            ) : null}
+            {content.state === "off" ? (
+              <div className="dsh-inbox-empty" role="note">
+                {t("search.titleOnly")}
               </div>
             ) : null}
           </>
@@ -273,6 +302,7 @@ export function InboxBrowser(props: InboxBrowserProps) {
             card={card}
             line={line}
             toggleShelf={props.toggleShelf}
+            toggleGroup={props.toggleGroup}
             showMoreSettled={props.showMoreSettled}
           />
         )}
@@ -291,13 +321,14 @@ function Group(props: { label: ReactNode; labelId: string; children: ReactNode }
 }
 
 function ShelfGroup(props: {
-  shelf: Shelf & Section
+  title: string
   rows: readonly InboxRow[]
   limit: number
   open: boolean
+  attention: number
   t: Translate
   render: (row: InboxRow) => ReactNode
-  onToggle: (shelf: Shelf) => void
+  onToggle: () => void
   footer?: ReactNode
 }) {
   const labelId = useId()
@@ -311,12 +342,23 @@ function ShelfGroup(props: {
           type="button"
           className="dsh-inbox-shelf"
           aria-expanded={props.open}
-          onClick={() => props.onToggle(props.shelf)}
+          onClick={props.onToggle}
         >
           <span className="dsh-inbox-chevron" aria-hidden="true">
             <ChevronIcon size={12} />
           </span>
-          {props.t(`section.${props.shelf}`)}
+          <span className="dsh-inbox-shelf-title">{props.title}</span>
+          {props.attention > 0 ? (
+            <span className="dsh-inbox-shelf-attention">
+              <span className="dsh-inbox-shelf-dot" aria-hidden="true" />
+              <span aria-hidden="true">{props.attention}</span>
+              <span className="dsh-inbox-hidden">
+                {props.t(props.attention === 1 ? "shelf.attention.one" : "shelf.attention.other", {
+                  n: props.attention,
+                })}
+              </span>
+            </span>
+          ) : null}
           <span className="dsh-inbox-shelf-count">{props.rows.length}</span>
         </button>
       }
@@ -334,6 +376,7 @@ function Sections(props: {
   card: (row: InboxRow) => ReactNode
   line: (row: InboxRow) => ReactNode
   toggleShelf: (shelf: Shelf) => void
+  toggleGroup: (group: string) => void
   showMoreSettled: () => void
 }) {
   const { view, shelves, t, card, line } = props
@@ -341,6 +384,19 @@ function Sections(props: {
   const pinnedId = useId()
   const activeId = useId()
   const hasPinned = pinned.length > 0
+  const groupShelf = (group: InboxGroupView): ReactNode => (
+    <ShelfGroup
+      key={group.id}
+      title={group.label}
+      rows={group.rows}
+      limit={group.rows.length}
+      open={shelves.groups[group.id] === true}
+      attention={group.attention}
+      t={t}
+      render={card}
+      onToggle={() => props.toggleGroup(group.id)}
+    />
+  )
   return (
     <>
       {hasPinned ? (
@@ -370,31 +426,35 @@ function Sections(props: {
         )}
       </Group>
       <ShelfGroup
-        shelf="working"
+        title={t("section.working")}
         rows={working}
         limit={working.length}
         open={shelves.open.working}
+        attention={0}
         t={t}
         render={card}
-        onToggle={props.toggleShelf}
+        onToggle={() => props.toggleShelf("working")}
       />
+      {view.groups.map(groupShelf)}
       <ShelfGroup
-        shelf="snoozed"
+        title={t("section.snoozed")}
         rows={snoozed}
         limit={snoozed.length}
         open={shelves.open.snoozed}
+        attention={0}
         t={t}
         render={line}
-        onToggle={props.toggleShelf}
+        onToggle={() => props.toggleShelf("snoozed")}
       />
       <ShelfGroup
-        shelf="settled"
+        title={t("section.settled")}
         rows={settled}
         limit={shelves.settledLimit}
         open={shelves.open.settled}
+        attention={0}
         t={t}
         render={line}
-        onToggle={props.toggleShelf}
+        onToggle={() => props.toggleShelf("settled")}
         footer={
           settled.length > shelves.settledLimit ? (
             <button

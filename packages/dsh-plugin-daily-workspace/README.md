@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-daily-workspace
+# @loutres/dsh-plugin-daily-workspace
 
 A workspace for each day. At every start, and then within five minutes of each
 local midnight, the plugin makes sure today's folder exists and registers its
@@ -9,11 +9,11 @@ sessions sit under their date.
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-daily-workspace
+dsh plugin add @loutres/dsh-plugin-daily-workspace
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `daily-workspace` row.
 
 ## What it does

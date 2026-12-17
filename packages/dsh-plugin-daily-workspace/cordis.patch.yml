@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-daily-workspace).
-# The @1outres/dsh-plugins bundle inserts the same "daily-workspace" row, so select
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-daily-workspace).
+# The @loutres/dsh-plugins bundle inserts the same "daily-workspace" row, so select
 # one bundle or the other, never both.
 - insert:
     - id: daily-workspace
-      name: "@1outres/dsh-plugin-daily-workspace"
+      name: "@loutres/dsh-plugin-daily-workspace"

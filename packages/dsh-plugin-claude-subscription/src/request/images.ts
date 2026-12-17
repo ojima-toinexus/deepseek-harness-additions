@@ -51,9 +51,13 @@ function scaledDimensions(width: number, height: number): { width: number; heigh
   return width >= height ? { width: long, height: short } : { width: short, height: long }
 }
 
-/** The size and byte limit asked of the attachment service for one image. */
+/** The maximum size and byte budget asked of the attachment service for one image. */
 export function imageRequestTarget(ref: ImageAttachmentRef): ImageRequestTarget {
-  return { ...scaledDimensions(ref.width, ref.height), maxBytes: MAX_REQUEST_IMAGE_BYTES }
+  return {
+    ...scaledDimensions(ref.width, ref.height),
+    maxImageBytes: MAX_REQUEST_IMAGE_BYTES,
+    imageTargetBytes: MAX_REQUEST_IMAGE_BYTES,
+  }
 }
 
 function imageIdentity(ref: ImageAttachmentRef): string {

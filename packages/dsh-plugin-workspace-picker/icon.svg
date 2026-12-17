@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Workspace picker</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#CA8A04"/>
+  <path d="M14 22C14 19.7909 15.7909 18 18 18H26.3431C27.404 18 28.4214 18.4214 29.1716 19.1716L31.8284 21.8284C32.5786 22.5786 33.596 23 34.6569 23H46C48.2091 23 50 24.7909 50 27V42C50 44.2091 48.2091 46 46 46H18C15.7909 46 14 44.2091 14 42V22Z" fill="#FFFFFF" fill-opacity="0.95"/>
+  <circle cx="36" cy="34" r="5.5" stroke="#CA8A04" stroke-width="3"/>
+  <path d="M40 38L44 42" stroke="#CA8A04" stroke-width="3" stroke-linecap="round"/>
+</svg>

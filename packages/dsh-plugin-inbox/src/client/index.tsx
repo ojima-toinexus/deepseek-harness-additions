@@ -10,6 +10,7 @@ import { clockLabel } from "./format"
 import { en, ja } from "./i18n"
 import { createInboxMenus, type LabeledPreset, titleOfRow } from "./menus"
 import { createClock } from "./state/clock"
+import { createGroups, GROUPS_SERVICE } from "./state/groups"
 import { createModeStore } from "./state/mode"
 import { createShelfStore } from "./state/shelves"
 import { browserStorage, createStore } from "./state/store"
@@ -25,11 +26,19 @@ import type {
 } from "./types"
 import type { InboxView } from "./view-model"
 
-export const inject = ["slots", "locale", "remote", "uiWorkspace", "sessions", "contextMenus"]
+export const inject = [
+  "slots",
+  "locale",
+  "remote",
+  "uiWorkspace",
+  "sessions",
+  "contextMenus",
+  "uiSession.sessionStatus",
+]
 
 export const NAMESPACE = "inbox"
 
-const PLUGIN_ID = "@1outres/dsh-plugin-inbox"
+const PLUGIN_ID = "@loutres/dsh-plugin-inbox"
 const CLOCK_STEP_MS = 30_000
 const TOGGLE_ORDER = -100
 const BROWSER_PRIORITY = -1
@@ -46,7 +55,7 @@ interface ClientContext extends BridgeContext {
   locale: {
     register(namespace: string, dicts: Record<string, Record<string, string>>): Registration
     bind(namespace: string): Translate
-    getLocale(): string
+    getLocale(): { readonly active: string }
   }
   uiWorkspace: UiWorkspace
   sessions: SessionsService
@@ -72,6 +81,8 @@ export function apply(ctx: ClientContext): void {
 
   const visibility = createVisibility()
   ctx.provide(VISIBILITY_SERVICE, visibility.service)
+  const groups = createGroups()
+  ctx.provide(GROUPS_SERVICE, groups.service)
 
   const t = ctx.locale.bind(NAMESPACE)
   const bridge = createInboxBridge(ctx)
@@ -89,7 +100,8 @@ export function apply(ctx: ClientContext): void {
     notify: (text, success, action) => ctx.contextMenus.notify(text, success, action),
     t,
   })
-  const formatClock = (at: number): string => clockLabel(at, Date.now(), ctx.locale.getLocale())
+  const formatClock = (at: number): string =>
+    clockLabel(at, Date.now(), ctx.locale.getLocale().active)
   const presets = (): readonly LabeledPreset[] =>
     snoozePresets(new Date()).map((preset) => ({
       id: preset.id,
@@ -169,10 +181,12 @@ export function apply(ctx: ClientContext): void {
       shelves,
       menuTarget: ctx.contextMenus.active,
       hidden: visibility.hidden,
+      groups: groups.groups,
     },
     viewStore,
     handlers,
     toggleShelf: (shelf) => shelves.toggle(shelf),
+    toggleGroup: (group) => shelves.toggleGroup(group),
     showMoreSettled: () => shelves.showMoreSettled(),
     searchContent: async (query, signal) => {
       const result = await ctx.sessions.search(query, signal)

@@ -279,7 +279,7 @@ function createContextMenuEvent(type: "contextmenu", init: MouseEventInit): Mous
 
 /**
  * Dispatch a contextmenu event at the touched element, as the Harness
- * context-menu plugin expects. React 18 delegates events at its root, so the
+ * context-menu plugin expects. React delegates events at its root, so the
  * native event reaches onContextMenu.
  * @returns whether a menu took the event.
  */

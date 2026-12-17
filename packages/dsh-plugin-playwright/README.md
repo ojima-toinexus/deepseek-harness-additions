@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-playwright
+# @loutres/dsh-plugin-playwright
 
 Gives every top-level DeepSeek Harness session its own Playwright browser
 context and the browser tools from
@@ -7,11 +7,11 @@ share tabs, cookies, or storage, and one session never waits for another
 session's browser work.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-playwright
+dsh plugin add @loutres/dsh-plugin-playwright
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `playwright` row.
 
 ## What it adds

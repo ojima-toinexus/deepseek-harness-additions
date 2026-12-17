@@ -1,6 +1,10 @@
 import type { Agent } from "@deepseek-ai/dsh-agent"
-import type { CommandDefinition, CommandInvocation, CommandResult } from "@deepseek-ai/dsh-commands"
-import { CommandDefinitionId } from "@deepseek-ai/dsh-commands/brand"
+import {
+  type CommandDefinition,
+  CommandDefinitionId,
+  type CommandInvocation,
+  type CommandResult,
+} from "@deepseek-ai/dsh-commands"
 import { createUserMessage } from "@deepseek-ai/dsh-llm"
 import type { CardNumber } from "../shared/model"
 import { TASK_BOARD_COMMAND, TASK_BOARD_PACKAGE } from "../shared/remote"

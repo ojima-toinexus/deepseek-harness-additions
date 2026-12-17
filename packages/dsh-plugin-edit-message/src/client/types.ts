@@ -126,24 +126,16 @@ export interface LocaleService {
 
 export interface SlotRegistration {
   name: string
-  key?: string
-  priority?: number
+  id?: string
+  order?: number
   locale?: string
-}
-
-/** One stored slot entry, as `ctx.slots.entries()` returns it. */
-export interface StoredSlotEntry {
-  // biome-ignore lint/suspicious/noExplicitAny: the slot runtime supplies the props
-  component: ComponentType<any>
-  options: { key?: string; id?: string; priority?: number }
+  inject?: () => Record<string, unknown>
 }
 
 export interface SlotsService {
   inject(key: string, register: () => () => void): () => void
   // biome-ignore lint/suspicious/noExplicitAny: the slot runtime supplies the props
   register(options: SlotRegistration, component: ComponentType<any>): () => void
-  /** Present on the shipped registry; absent faces leave the plugin inactive. */
-  entries?(key: string): readonly StoredSlotEntry[]
 }
 
 /** The slice of the browser Cordis context this plugin uses. */

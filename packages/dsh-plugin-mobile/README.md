@@ -1,7 +1,7 @@
-# @1outres/dsh-plugin-mobile
+# @loutres/dsh-plugin-mobile
 
 Adds phone refinements to the DeepSeek Harness Web UI and turns it into an
-installable app. Harness `0.2.2` already turns the sidebar into a modal
+installable app. Harness `0.3.0` already turns the sidebar into a modal
 navigation drawer below 768px, with its own opener, mask, focus trap and
 close-on-navigation. This plugin supplies what is still missing on a phone: the
 page follows the on-screen keyboard, Enter adds a line, the keyboard stays
@@ -14,11 +14,11 @@ channel that the notify plugin pushes through.
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-mobile
+dsh plugin add @loutres/dsh-plugin-mobile
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `mobile` row.
 
 ## On a phone
@@ -100,7 +100,7 @@ the rest of the installable-app behavior:
   the service worker this plugin registers. Here the service worker only shows
   the notification, opens the right window or URL on a click, and posts the
   click to the page. The notify plugin owns subscriptions and sending; see
-  [`@1outres/dsh-plugin-notify`](../dsh-plugin-notify).
+  [`@loutres/dsh-plugin-notify`](../dsh-plugin-notify).
 
 Installing the app needs HTTPS (or `localhost`) and a site root scope. The
 worker script is served at `/dsh-mobile-sw.js` and registered with scope
@@ -203,7 +203,7 @@ entry that still sets them is ignored.
 6. Long press: capturing touch listeners remember the touched element and the
    start point of a one-finger touch. After 500 ms a timer dispatches a native
    `contextmenu` event on that element; the Harness context-menu plugin binds
-   `onContextMenu` to its triggers, and React 18 passes the delegated event
+   `onContextMenu` to its triggers, and React 19 passes the delegated event
    through. iOS starts its own text selection at about the same moment, so a
    capturing `selectstart` fires the press early; when a menu takes it, that
    event is cancelled and `data-dsh-long-press-active` turns text selection off
@@ -212,9 +212,10 @@ entry that still sets them is ignored.
    whether the menu took it. A handled touch drops the click that ends it.
 7. The Host half declares the settings, turns off the schema-generated form,
    and serves `lib/sw.js` at `/dsh-mobile-sw.js` through an exact route of
-   `ctx.webServer`. It reads the script once at startup; the route answers
-   `GET` and `HEAD` with `text/javascript`, `Cache-Control: no-cache` and
-   `Service-Worker-Allowed: /`.
+   `ctx.webServer` that needs no sign-in, because the browser fetches the
+   worker script by itself. It reads the script once at startup; the route
+   answers `GET` and `HEAD` with `text/javascript`, `Cache-Control: no-cache`
+   and `Service-Worker-Allowed: /`.
 8. The browser half registers the worker with scope `./` while the
    `serviceWorker` setting is on. Turning the setting off finds the
    registration whose active script ends with `/dsh-mobile-sw.js` and
@@ -234,7 +235,7 @@ entry that still sets them is ignored.
   `data-rightbar-col`, `data-composer-*`, `data-conversation-*`,
   `data-shortcut-modal`) and ARIA roles. Two touch rules match Session row
   parts by CSS-module class name. A Harness update within
-  `>=0.2.2-rc.5 <0.3.0` can rename any of them; the matching rule then stops
+  `>=0.3.0-rc.3 <0.4.0` can rename any of them; the matching rule then stops
   applying, and the page falls back to the shipped layout for that part.
 - Enter relies on the composer being a plain-text editor that turns the
   browser's paragraph insertion into a line break.

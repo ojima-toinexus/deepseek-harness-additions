@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-notify
+# @loutres/dsh-plugin-notify
 
 Show a notification when the DeepSeek Harness Web UI is in the background or
 closed and the Session needs you: a tool call is waiting for approval, the
@@ -13,15 +13,15 @@ The plugin has two delivery paths on one device:
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-notify
+dsh plugin add @loutres/dsh-plugin-notify
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `notify` row.
 
 Web Push also needs the PWA features of
-[`@1outres/dsh-plugin-mobile`](../dsh-plugin-mobile): its service worker
+[`@loutres/dsh-plugin-mobile`](../dsh-plugin-mobile): its service worker
 receives the push and shows the notification. Keep that plugin's
 **service worker** setting on.
 
@@ -37,6 +37,7 @@ Open **Settings → Notifications**.
 | Approval prompts                          | on      | A tool call waits for allow or reject.                                    |
 | Questions and plan reviews                | on      | The agent asked you something, or proposed a plan.                        |
 | Finished turns                            | on      | A turn stopped running while you were looking elsewhere.                  |
+| Wait for subagents                        | on      | Skip a finished turn while subagents of the session still run.            |
 | Include request details                   | on      | Adds the tool name, the approval reason, or the question text.            |
 
 The page also shows the browser permission state, an **Allow notifications**
@@ -60,6 +61,37 @@ Screen (iPhone and iPad), the browser blocked notifications, or an error.
 `vapidSubject` is not shown in Settings. Change it in the plugin config; the
 Host half reloads and keeps the stored VAPID keys.
 
+## Mute sessions from another plugin
+
+A plugin that answers some sessions by itself can keep some notices of those
+sessions quiet. Both halves provide an optional service, `notifyMute`: the
+Host service gates Web Push, and the Client service gates the page
+notifications.
+
+```ts
+type NoticeKind = "approval" | "question" | "plan-review" | "completion"
+
+interface NotifyMute {
+  mute(rule: {
+    sessions: { getSnapshot(): ReadonlySet<string> }
+    kinds: readonly NoticeKind[]
+  }): () => void
+}
+```
+
+`mute` takes a source of session ids and the notice kinds to drop, and returns
+its disposer. Notify reads the source each time it decides, so the rule follows
+the source as it changes. A muted notice is not shown, but a notice already
+shown still closes when its request is answered. `mute` throws for an unknown
+kind or an empty `kinds` list.
+
+Reach the service with `ctx.inject(["notifyMute"], (scope) => ...)` and
+register through `scope.effect`, so the plugin keeps working when notify is
+not installed and unloading either plugin removes the rule. Register on the Host
+and in the browser to cover both delivery paths. dsh-bots mutes questions, plan
+reviews, and finished turns of its bot sessions this way, and keeps approval
+prompts.
+
 ## How it works
 
 1. The browser half subscribes to `uiSession.sessionStatus`, the per-Session
@@ -72,6 +104,25 @@ Host half reloads and keeps the stored VAPID keys.
    replaces the previous one, and answering the prompt closes it.
 4. Clicking a notification focuses the window and opens that Session through
    `uiWorkspace.openSession()`.
+
+### Wait for subagents
+
+A lead Session often ends its turn to wait for the subagents it started. That
+turn is not the end of the work, so with **Wait for subagents** on, notify
+skips its `Turn finished` notice. When a later turn of the lead ends and no
+subagent in its tree runs, the notice comes as usual. Approval prompts,
+questions, and plan reviews are never skipped. The switch is off while
+**Finished turns** is off.
+
+1. A Host tracker reads `api-session/status` for subagent Sessions. When a
+   subagent starts to run, the tracker asks the `subagents` service for the
+   root of its tree (`rootOf`) and marks that root busy. When the subagent
+   stops or is removed, the tracker forgets it.
+2. Push and the page use the same check: a finished turn of a busy root is
+   skipped. The check runs only when the lead itself stops running.
+3. The Host sends the busy roots to the page through the `notifyActivity`
+   Remote stream. It needs no push storage, so the page check works without
+   push.
 
 For push, the Host does the same diff:
 
@@ -131,6 +182,13 @@ Session and removes the query parameter.
   recently opened pending interaction, matching the one interaction per
   Session the browser UI shows. An older request behind it is pushed once it
   becomes the top one.
+- **The page does not wait while it has no activity snapshot.** Before the
+  first `notifyActivity` snapshot arrives, and after the stream stops until
+  the next snapshot, the page does not know which sessions have running
+  subagents. In that time it shows finished turns as usual.
+- **A subagent whose root is unknown does not count.** When the Host cannot
+  find the agent of a running subagent or the root of its tree, it logs a
+  warning and the lead's finished turn is not skipped.
 - **Presence is in Host memory.** A Host restart forgets presence, so the next
   push may arrive on a device that is looking at the page until that page
   reports again (at most 30 seconds).

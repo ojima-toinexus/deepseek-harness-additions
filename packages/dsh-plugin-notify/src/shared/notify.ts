@@ -60,7 +60,8 @@ export function diffStatus(
 ): StatusDiff {
   const opened: NoticeEvent[] = []
   const closed: string[] = []
-  const allowed = (sessionId: string) => options.notifySession?.(sessionId) ?? true
+  const allowed = (sessionId: string, kind: NoticeKind) =>
+    options.notifies === undefined || options.notifies(sessionId, kind)
   const enabled = (kind: NoticeKind) =>
     kind === "approval"
       ? options.approval
@@ -86,7 +87,7 @@ export function diffStatus(
         kind !== undefined &&
         pending.key !== previousPending?.key &&
         enabled(kind) &&
-        allowed(sessionId)
+        allowed(sessionId, kind)
       ) {
         opened.push({ sessionId, kind, key: pending.key, ...detailOf(pending) })
       }
@@ -98,7 +99,7 @@ export function diffStatus(
     if (before === undefined) continue
     const finished = before.running === true && status.running === false
     const becameUnread = before.completionUnread !== true && status.completionUnread === true
-    if ((finished || becameUnread) && options.completion && allowed(sessionId)) {
+    if ((finished || becameUnread) && options.completion && allowed(sessionId, "completion")) {
       opened.push({ sessionId, kind: "completion", key: `completion:${sessionId}` })
     }
   }

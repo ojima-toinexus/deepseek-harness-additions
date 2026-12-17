@@ -26,7 +26,7 @@ import { installMeta, trackViewport } from "./viewport"
 /** Cordis services required by the browser half. */
 export const inject = ["slots", "locale", "configForms", "layout"]
 
-const PLUGIN_ID = "@1outres/dsh-plugin-mobile"
+const PLUGIN_ID = "@loutres/dsh-plugin-mobile"
 
 /** One page of the Settings dialog. */
 export const SETTINGS_SLOT = "settings.section"

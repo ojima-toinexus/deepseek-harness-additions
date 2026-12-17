@@ -15,6 +15,7 @@ function row(id: string, section: Section, woke = false): InboxRow {
     status: { kind: "idle" },
     attention: false,
     selected: false,
+    group: null,
     placement: { section, returnedAt: 0, settledAt: null, snoozedUntil: null, woke },
   }
 }
@@ -27,7 +28,15 @@ const VIEW: InboxView = {
     snoozed: [row("s", "snoozed")],
     settled: [row("d", "settled")],
   },
-  count: 5,
+  groups: [
+    {
+      id: "bot:x",
+      label: "X",
+      rows: [{ ...row("g", "working"), group: { id: "bot:x", label: "X" } }],
+      attention: 0,
+    },
+  ],
+  count: 6,
   attention: 0,
 }
 
@@ -69,6 +78,11 @@ describe("inbox menus", () => {
     const h = harness()
     expect(await ids(h, "d")).toEqual(["unsettle", "snooze"])
     expect(await ids(h, "s")).toEqual(["settle", "wake"])
+  })
+
+  it("adds settle and snooze to a session in a group shelf", async () => {
+    const h = harness()
+    expect(await ids(h, "g")).toEqual(["settle", "snooze"])
   })
 
   it("treats a session that already woke as an active one", async () => {

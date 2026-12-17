@@ -76,6 +76,7 @@ describe("task board tool", () => {
     const harness = createHarness()
 
     expect(harness.tool.name).toBe("task_board")
+    expect(harness.tool.host).toBe("independent")
     expect(harness.tool.description).toContain("task board")
     expect(harness.tool.description).toContain("get")
     expect(harness.tool.description).toContain("comment")

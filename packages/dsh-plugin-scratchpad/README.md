@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-scratchpad
+# @loutres/dsh-plugin-scratchpad
 
 A place for work that belongs to no repository: one-off scripts, small
 experiments, research, writing. **New scratch** creates a new empty directory,
@@ -8,11 +8,11 @@ session when you are done and the directory is moved out of the way.
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-scratchpad
+dsh plugin add @loutres/dsh-plugin-scratchpad
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `scratchpad` row.
 
 ## Starting a scratch
@@ -119,7 +119,7 @@ home.
 - The archive bookkeeping reads Harness internals: the Workspace registry's
   stored state (`archivedSessionIds`) through `domain/changed`, and the
   `workspace/session-activity` check. A Harness update within
-  `>=0.2.2-rc.5 <0.3.0` can still change them; the move then stops happening
+  `>=0.3.0-rc.3 <0.4.0` can still change them; the move then stops happening
   while creation keeps working.
 - Waiting for running work covers what the Harness reports. A persistent
   shell, an MCP server or any process writing to an absolute path in the

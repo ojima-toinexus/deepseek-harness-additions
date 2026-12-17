@@ -6,7 +6,7 @@ import type { BackgroundConfig, ClientContext, ThemeSnapshot } from "../src/clie
 // The primitives barrel carries browser-only CSS and undeclared runtime
 // dependencies; these tests exercise the host wiring, so the Switch only has
 // to exist.
-vi.mock("@deepseek-ai/dsh-client-ui-primitives", () => ({ Switch: () => null }))
+vi.mock("@deepseek-ai/dsh-client-ui-primitives/client", () => ({ Switch: () => null }))
 
 interface FakeStyle {
   setProperty(name: string, value: string): void
@@ -163,7 +163,7 @@ describe("background client half", () => {
     apply(ctx as unknown as ClientContext)
 
     expect(styleTags).toHaveLength(1)
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-background")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-background")
     expect(registrations.some((registration) => registration.id === "background")).toBe(true)
     expect(rootAttributes.has("data-dsh-background")).toBe(false)
     expect(overrides).toHaveLength(0)

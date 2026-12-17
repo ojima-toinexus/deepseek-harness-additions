@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-mode-memory
+# @loutres/dsh-plugin-mode-memory
 
 Remembers the agent preset ("mode") each project last used and opens that
 project's new blank sessions with it. Without this plugin every new session
@@ -6,11 +6,11 @@ starts with the global default preset, and reusing an existing blank session
 switches it back to that default.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-mode-memory
+dsh plugin add @loutres/dsh-plugin-mode-memory
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `mode-memory` row.
 
 ## When it remembers
@@ -20,6 +20,9 @@ A choice is saved when a session commits a different preset outside a
 one. The plugin listens for `agent-preset/selected` and stores the preset under
 the session's `cwd`, so a project keeps one preset however many sessions it
 opens.
+
+A session that records no preset, such as an imported or SDK session, records
+one when its first turn starts. That preset is saved the same way.
 
 The Host switches a reused blank session to the global default inside
 `session.create`. That reset is not a choice and is never remembered, so a

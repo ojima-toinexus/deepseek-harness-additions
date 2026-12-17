@@ -11,7 +11,7 @@ export interface Config {
 export const Config = z.object({
   presets: z
     .array(z.string())
-    .default(["cordis", "creator-ptc"])
+    .default(["cordis", "creator-ptc", "freehand-creator"])
     .description("Agent preset ids that count as Creator mode."),
   exitCode: z
     .number()

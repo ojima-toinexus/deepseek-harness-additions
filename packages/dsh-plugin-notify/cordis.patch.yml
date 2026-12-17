@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-notify).
-# The @1outres/dsh-plugins bundle inserts the same "notify" row, so select one
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-notify).
+# The @loutres/dsh-plugins bundle inserts the same "notify" row, so select one
 # bundle or the other, never both.
 - insert:
     - id: notify
-      name: "@1outres/dsh-plugin-notify"
+      name: "@loutres/dsh-plugin-notify"

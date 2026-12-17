@@ -333,6 +333,12 @@ describe("ModeMemory.onPresetSelected", () => {
     expect(h.remembered).toEqual([])
   })
 
+  it("remembers a side conversation's choice by its cwd", async () => {
+    const h = createHarness({ sessions: { s1: { cwd: PROJECT, origin: "side" } } })
+    await h.memory.onPresetSelected("s1", "cordis")
+    expect(h.remembered).toEqual([[PROJECT, "cordis"]])
+  })
+
   it("ignores a session without a cwd", async () => {
     const h = createHarness({ sessions: { s1: {} } })
     await h.memory.onPresetSelected("s1", "cordis")

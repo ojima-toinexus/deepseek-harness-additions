@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -52,6 +52,17 @@ describe("createPlugin", () => {
     expect(await clientDictionaryProblems(directory)).toEqual([])
   })
 
+  it("asks for the cordis and react ranges the repository builds against", async () => {
+    const { directoryName } = await createPlugin(root, "my-thing")
+    const manifest = readManifest(join(root, "packages", directoryName))
+    const workspace = readManifest(repository)
+
+    expect(manifest.peerDependencies).toEqual({
+      "@deepseek-ai/cordis": workspace.devDependencies?.["@deepseek-ai/cordis"],
+      react: workspace.devDependencies?.react,
+    })
+  })
+
   it("leaves placeholder text that the repository test rejects", async () => {
     const { directoryName } = await createPlugin(root, "my-thing")
 
@@ -62,11 +73,52 @@ describe("createPlugin", () => {
     await createPlugin(root, "my-thing")
     const bundleDir = join(root, "packages", BUNDLE_DIRECTORY)
 
-    expect(readManifest(bundleDir).dependencies?.["@1outres/dsh-plugin-my-thing"]).toBe(
+    expect(readManifest(bundleDir).dependencies?.["@loutres/dsh-plugin-my-thing"]).toBe(
       "workspace:*",
     )
     expect(readFileSync(join(bundleDir, "cordis.patch.yml"), "utf8")).toContain(
-      '    - id: my-thing\n      name: "@1outres/dsh-plugin-my-thing"\n',
+      '    - id: my-thing\n      name: "@loutres/dsh-plugin-my-thing"\n',
+    )
+  })
+
+  it("adds the row to the end of the insert list, before the next patch entry", async () => {
+    const bundleDir = join(root, "packages", BUNDLE_DIRECTORY)
+    const patchPath = join(bundleDir, "cordis.patch.yml")
+    writeFileSync(
+      patchPath,
+      [
+        "# Rows",
+        "- insert:",
+        "    - id: first",
+        '      name: "@loutres/dsh-plugin-first"',
+        "",
+        "# Override",
+        "- id: web",
+        '  name: "@deepseek-ai/dsh-web"',
+        "  config:",
+        "    searchProvider: exa",
+        "",
+      ].join("\n"),
+    )
+
+    await createPlugin(root, "my-thing")
+
+    expect(readFileSync(patchPath, "utf8")).toBe(
+      [
+        "# Rows",
+        "- insert:",
+        "    - id: first",
+        '      name: "@loutres/dsh-plugin-first"',
+        "    - id: my-thing",
+        '      name: "@loutres/dsh-plugin-my-thing"',
+        "",
+        "# Override",
+        "- id: web",
+        '  name: "@deepseek-ai/dsh-web"',
+        "  config:",
+        "    searchProvider: exa",
+        "",
+      ].join("\n"),
     )
   })
 

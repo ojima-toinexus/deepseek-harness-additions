@@ -55,6 +55,21 @@ describe("registerPlaywrightTools", () => {
     expect(inject).toContain("subagents")
   })
 
+  test("keeps the browser tools independent of the execution host", () => {
+    const { ctx, registered } = makeContext(ordinary)
+    const registry = {
+      async acquire() {
+        return {
+          async call() {
+            return { content: [] }
+          },
+        }
+      },
+    }
+    registerPlaywrightTools(ctx, registry, [tool("browser_navigate")], 30000)
+    expect(registered[0]?.host).toBe("independent")
+  })
+
   test("forwards a call through the root session and returns text", async () => {
     const root = { id: "root" } as Agent
     const { ctx, registered } = makeContext(ordinary)

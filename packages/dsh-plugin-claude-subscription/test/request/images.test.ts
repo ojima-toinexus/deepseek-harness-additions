@@ -25,7 +25,8 @@ describe("imageRequestTarget", () => {
     const target = imageRequestTarget(imageRef({ width, height }))
     const expected = requestImageDimensions(width, height, BUDGET)
     expect({ width: target.width, height: target.height }).toEqual(expected)
-    expect(target.maxBytes).toBe(1024 * 1024)
+    expect(target.maxImageBytes).toBe(1024 * 1024)
+    expect(target.imageTargetBytes).toBe(1024 * 1024)
   })
 })
 

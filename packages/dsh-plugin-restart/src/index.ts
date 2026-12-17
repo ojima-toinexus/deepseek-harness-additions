@@ -138,7 +138,11 @@ export async function apply(ctx: Context, config: PluginConfig): Promise<void> {
     presets: resolved.presets,
     coordinator,
     canExit: () => appExit !== undefined,
-    factsOf: (agent) => ({
+    offerFactsOf: (agent) => ({
+      delegated: agent.session.header.origin === "subagent",
+      preset: services.agentPresets.composedPreset(agent.ctx),
+    }),
+    callerFactsOf: (agent) => ({
       agentId: agent.id,
       rootAgentId: ctx.subagents.rootOf(agent).id,
       preset: services.agentPresets.composedPreset(agent.ctx),

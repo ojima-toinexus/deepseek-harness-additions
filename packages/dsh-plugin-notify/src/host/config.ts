@@ -12,6 +12,7 @@ export interface HostPushConfig {
   readonly approval: VolatileValue<boolean>
   readonly question: VolatileValue<boolean>
   readonly completion: VolatileValue<boolean>
+  readonly skipCompletionWhileSubagentsRun: VolatileValue<boolean>
   readonly showDetail: VolatileValue<boolean>
   readonly push: VolatileValue<boolean>
   /** VAPID `sub` claim used in Authorization headers. */
@@ -45,6 +46,11 @@ export const Config = z.object({
     .description("Notify when the agent asks a question or proposes a plan to review.")
     .volatile(),
   completion: z.boolean().default(true).description("Notify when a turn stops running.").volatile(),
+  skipCompletionWhileSubagentsRun: z
+    .boolean()
+    .default(true)
+    .description("Do not notify a finished turn while subagents of the session still run.")
+    .volatile(),
   showDetail: z
     .boolean()
     .default(true)

@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-task-board
+# @loutres/dsh-plugin-task-board
 
 Adds a task board to each DeepSeek Harness project, like a small Trello or
 GitHub Projects board. Write cards while the agent works, then send one card to
@@ -6,11 +6,11 @@ the agent with `/task`. The agent reads the card, comments on it, and moves it
 between columns with the `task_board` tool.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-task-board
+dsh plugin add @loutres/dsh-plugin-task-board
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `task-board` row.
 
 ## Boards

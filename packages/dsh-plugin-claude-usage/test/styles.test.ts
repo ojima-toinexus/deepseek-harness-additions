@@ -14,7 +14,7 @@ describe("stylesheet", () => {
 
   it("takes its own full line in the host footer action row", () => {
     expect(USAGE_CSS).toContain(
-      ':has(> [data-slot="sidebar.footer.action"] > .dsh-cu-footer-root){flex-wrap:wrap}',
+      ':has(> [data-slot="sidebar.footer.action"] > [data-slot-item] > .dsh-cu-footer-root){flex-wrap:wrap}',
     )
     expect(USAGE_CSS).toContain("does not wrap")
     expect(USAGE_CSS).toContain(

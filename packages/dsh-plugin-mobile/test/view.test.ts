@@ -183,6 +183,15 @@ describe("stylesheet", () => {
     expect(MOBILE_CSS).toContain('[data-shortcut-modal="settings"]')
   })
 
+  it("finds the Session row time and pin inside their resting cell", () => {
+    expect(MOBILE_CSS).toContain(
+      '[data-row-key^="session:"][aria-selected="true"] :is([class*="_time"], [class*="_pinIndicator"])',
+    )
+    expect(MOBILE_CSS).toContain(
+      '[data-row-key^="session:"]:not([aria-selected="true"]):hover [class*="_time"]',
+    )
+  })
+
   it("turns off the iOS image and link callout while the long press menu is on", () => {
     expect(MOBILE_CSS).toContain(`html[${LONG_PRESS_ATTRIBUTE}] :is(img, a)`)
     expect(MOBILE_CSS).toContain("-webkit-touch-callout: none;")

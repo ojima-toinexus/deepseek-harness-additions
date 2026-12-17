@@ -32,6 +32,7 @@ export function registerFileTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_read",
+      host: "explicit",
       description: readDescription,
       parameters: {
         target: { type: "string", required: true, description: "Registered Linux target name." },
@@ -112,6 +113,7 @@ export function registerFileTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_write",
+      host: "explicit",
       description: writeDescription,
       parameters: {
         target: { type: "string", required: true, description: "Registered Linux target name." },
@@ -167,6 +169,7 @@ export function registerFileTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_edit",
+      host: "explicit",
       description: editDescription,
       parameters: {
         target: { type: "string", required: true, description: "Registered Linux target name." },

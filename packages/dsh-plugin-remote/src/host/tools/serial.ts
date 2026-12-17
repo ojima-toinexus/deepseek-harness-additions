@@ -15,6 +15,7 @@ export function registerSerialTools(ctx: Context, host: HostRuntime): void {
   ctx.tools.register(
     defineTool({
       name: "remote_serial_agents",
+      host: "independent",
       description,
       parameters: {},
       output: {

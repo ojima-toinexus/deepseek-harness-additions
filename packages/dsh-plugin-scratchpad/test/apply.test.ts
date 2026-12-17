@@ -200,7 +200,7 @@ describe("scratchpad client half", () => {
     const h = createHarness()
     apply(h.ctx)
     expect(h.locales).toEqual([NAMESPACE])
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-scratchpad")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-scratchpad")
     h.dispose()
     expect(h.registrations).toEqual([])
     expect(h.commands).toEqual([])

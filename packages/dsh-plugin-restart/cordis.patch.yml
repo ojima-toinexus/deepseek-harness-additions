@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-restart).
-# The @1outres/dsh-plugins bundle inserts the same "restart" row, so select
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-restart).
+# The @loutres/dsh-plugins bundle inserts the same "restart" row, so select
 # one bundle or the other, never both.
 - insert:
     - id: restart
-      name: "@1outres/dsh-plugin-restart"
+      name: "@loutres/dsh-plugin-restart"

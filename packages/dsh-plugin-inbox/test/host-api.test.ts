@@ -19,6 +19,7 @@ function fakeService(initial: InboxSnapshot) {
         value: { settledAt: 1, returnedAt: null, snoozedAt: null, snoozedUntil: null },
       }
     },
+    setCapabilities: () => {},
   }
   return {
     service,
@@ -30,7 +31,11 @@ function fakeService(initial: InboxSnapshot) {
   }
 }
 
-const SNAPSHOT: InboxSnapshot = { marks: {}, settings: { autoSettleDays: 7 } }
+const SNAPSHOT: InboxSnapshot = {
+  marks: {},
+  settings: { autoSettleDays: 7 },
+  capabilities: { contentSearch: true },
+}
 
 describe("inbox api", () => {
   it("maps each verb to one mark action", async () => {

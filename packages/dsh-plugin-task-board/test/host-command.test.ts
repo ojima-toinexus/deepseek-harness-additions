@@ -10,6 +10,7 @@ import {
 import { buildCardMessage } from "../src/host/message"
 import { createTaskBoardService } from "../src/host/service"
 import { createBoardStore } from "../src/host/store"
+import { TASK_BOARD_PACKAGE } from "../src/shared/remote"
 import { createFakeResolver, createMemoryTables, projectSummary } from "./host-support"
 
 const PROJECT = projectSummary("/repo", { title: "Repo", workspaceId: "w1" })
@@ -149,6 +150,7 @@ describe("registerTaskCommand", () => {
 
     expect(registered).toHaveLength(1)
     expect(registered[0]).toMatchObject({
+      definitionId: TASK_BOARD_PACKAGE,
       name: "task",
       description: "Send a task board card to the agent of this session",
       input: { hint: "<card number>" },

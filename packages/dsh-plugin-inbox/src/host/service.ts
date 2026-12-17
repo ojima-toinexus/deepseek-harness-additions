@@ -2,6 +2,7 @@ import { applyMarkAction, isEmptyMark } from "../domain/marks"
 import {
   EMPTY_MARK,
   failure,
+  type InboxCapabilities,
   type InboxMark,
   type InboxOutcome,
   type InboxSnapshot,
@@ -16,10 +17,12 @@ export function createInboxService(deps: InboxServiceDeps): InboxService {
   const { marks, clock, settings } = deps
   const listeners = new Set<SnapshotListener>()
   const queue = new KeyedQueue()
+  let capabilities: InboxCapabilities = deps.capabilities
 
   const snapshot = (): InboxSnapshot => ({
     marks: Object.fromEntries(marks.entries()),
     settings,
+    capabilities,
   })
 
   const publish = (): void => {
@@ -63,6 +66,11 @@ export function createInboxService(deps: InboxServiceDeps): InboxService {
         return Promise.resolve(failure("invalid-session", "A session id is required."))
       }
       return queue.run(sessionId, () => change(sessionId, action))
+    },
+    setCapabilities(next) {
+      if (next.contentSearch === capabilities.contentSearch) return
+      capabilities = next
+      publish()
     },
   }
 }

@@ -1,6 +1,7 @@
 import type { Context } from "@deepseek-ai/cordis"
 import z from "@deepseek-ai/schemastery"
 import { createInboxApi } from "./host/api"
+import { type ContentSearchScope, trackContentSearch } from "./host/content-search"
 import type { MarkTable } from "./host/contract"
 import { INBOX_DOMAIN } from "./host/domain"
 import { activityProjection } from "./host/projection"
@@ -50,6 +51,10 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     marks: domain.table("marks"),
     clock: { now: Date.now },
     settings: { autoSettleDays: config.autoSettleDays },
+    capabilities: { contentSearch: false },
   })
   new InboxRemoteService(ctx, createInboxApi(service))
+  ctx.inject(["sessionQuery"], (child) =>
+    trackContentSearch(child as unknown as ContentSearchScope, service),
+  )
 }

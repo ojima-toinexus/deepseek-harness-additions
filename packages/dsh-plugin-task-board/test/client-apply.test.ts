@@ -193,7 +193,7 @@ describe("task board client half", () => {
     apply(h.ctx)
     expect(h.dictionaries).toEqual([NAMESPACE])
     expect(styleTags).toHaveLength(1)
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-task-board")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-task-board")
     expect(styleTags[0]?.textContent).toContain(".tb-")
     h.dispose()
     expect(styleTags[0]?.removed).toBe(true)
@@ -260,6 +260,7 @@ describe("task board client half", () => {
       empty: "This board has no cards.",
       noResults: "No cards match.",
     })
+    expect("searchMode" in decoration.ui).toBe(false)
     const options = await decoration.ui.options(
       { sessionId: "session-1" },
       new AbortController().signal,

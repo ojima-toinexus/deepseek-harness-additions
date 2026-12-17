@@ -17,6 +17,13 @@ describe("Host settings schema", () => {
     expect(value.vapidSubject).toBe("https://github.com/1outres/my-dsh-plugins")
   })
 
+  it("waits for subagents by default and reads the switch live", () => {
+    const value = Config({})
+
+    expect(value.skipCompletionWhileSubagentsRun.get()).toBe(true)
+    expect(Config.dict?.skipCompletionWhileSubagentsRun?.meta.volatile).toBe(true)
+  })
+
   it("describes every field for the generated settings form", () => {
     for (const name of Object.keys(Config.dict ?? {})) {
       expect(Config.dict?.[name]?.meta.description, name).toBeTruthy()

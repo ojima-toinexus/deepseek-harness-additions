@@ -1,5 +1,5 @@
 import type { SubprocessHandle, SubprocessOutcome } from "@deepseek-ai/dsh-subprocess"
-import type { JsonObject } from "../contract"
+import type { JsonObject, Timers } from "../contract"
 import { FailureCode, NativeFailure } from "../errors"
 import { abortedFailure, stderrSuffix, timeoutFailure } from "./failures"
 
@@ -34,6 +34,7 @@ function endOf(stream: NodeJS.ReadableStream | undefined): Promise<void> {
 export interface ChannelOptions {
   idleMs: number
   signal: AbortSignal | undefined
+  timers: Timers
   /** Cleans text from the CLI before it enters a failure message. */
   redact: (text: string) => string
 }
@@ -47,6 +48,7 @@ export class NativeChannel {
   readonly #handle: SubprocessHandle
   readonly #idleMs: number
   readonly #signal: AbortSignal | undefined
+  readonly #timers: Timers
   readonly #redact: (text: string) => string
   readonly #items: ChannelItem[] = []
   #waiter: ((item: ChannelItem) => void) | null = null
@@ -58,6 +60,7 @@ export class NativeChannel {
     this.#handle = handle
     this.#idleMs = options.idleMs
     this.#signal = options.signal
+    this.#timers = options.timers
     this.#redact = options.redact
     // A write to a child that has gone reports through the write callback as well. Without this
     // listener the same error would also crash the host as an unhandled stream error.
@@ -180,9 +183,9 @@ export class NativeChannel {
     const signal = this.#signal
     return new Promise<T>((resolve, reject) => {
       const onAbort = () => finish(() => reject(abortedFailure()))
-      const timer = setTimeout(() => finish(() => reject(timeoutFailure())), this.#idleMs)
+      const stop = this.#timers.after(this.#idleMs, () => finish(() => reject(timeoutFailure())))
       const finish = (settle: () => void) => {
-        clearTimeout(timer)
+        stop()
         signal?.removeEventListener("abort", onAbort)
         settle()
       }

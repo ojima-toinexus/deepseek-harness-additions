@@ -8,7 +8,7 @@ import type { ClientContext, DailyWorkspaceConfig } from "./types"
 /** Cordis services required by the browser half. */
 export const inject = ["slots", "locale", "configForms", "workspaces", "uiWorkspace", "remote"]
 
-const PLUGIN_ID = "@1outres/dsh-plugin-daily-workspace"
+const PLUGIN_ID = "@loutres/dsh-plugin-daily-workspace"
 
 /** Locale namespace, and the settings entry id the Host half reads. */
 export const NAMESPACE = "daily-workspace"

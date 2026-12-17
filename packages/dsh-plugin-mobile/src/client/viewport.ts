@@ -52,7 +52,7 @@ interface MetaElement {
   remove(): void
 }
 
-const OWNER = "@1outres/dsh-plugin-mobile"
+const OWNER = "@loutres/dsh-plugin-mobile"
 
 /**
  * Patch the viewport metadata and add the home-screen tags.

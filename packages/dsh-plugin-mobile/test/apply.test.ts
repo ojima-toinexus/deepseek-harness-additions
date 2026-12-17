@@ -380,7 +380,7 @@ describe("mobile client half", () => {
 
     const meta = page.head.find((tag) => tag.name === "theme-color")
     expect(meta?.content).toBe("rgb(32, 33, 36)")
-    expect(meta?.dataset.plugin).toBe("@1outres/dsh-plugin-mobile")
+    expect(meta?.dataset.plugin).toBe("@loutres/dsh-plugin-mobile")
     expect(page.themeMode.listeners.size).toBe(1)
 
     h.dispose()
@@ -405,7 +405,7 @@ describe("mobile client half", () => {
     const page = createPage({ phone: true, touch: true })
     const h = createHarness()
     apply(h.ctx)
-    expect(page.head.some((tag) => tag.dataset.plugin === "@1outres/dsh-plugin-mobile")).toBe(true)
+    expect(page.head.some((tag) => tag.dataset.plugin === "@loutres/dsh-plugin-mobile")).toBe(true)
 
     h.dispose()
     expect(h.registrations).toEqual([])

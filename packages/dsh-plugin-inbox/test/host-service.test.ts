@@ -23,6 +23,7 @@ function setup(now = 1000) {
     marks: table,
     clock: { now: () => time },
     settings: { autoSettleDays: 7 },
+    capabilities: { contentSearch: false },
   })
   return {
     table,
@@ -34,9 +35,27 @@ function setup(now = 1000) {
 }
 
 describe("inbox service", () => {
-  it("starts with no marks and the configured settings", () => {
+  it("starts with no marks, the configured settings, and the initial capabilities", () => {
     const { service } = setup()
-    expect(service.snapshot()).toEqual({ marks: {}, settings: { autoSettleDays: 7 } })
+    expect(service.snapshot()).toEqual({
+      marks: {},
+      settings: { autoSettleDays: 7 },
+      capabilities: { contentSearch: false },
+    })
+  })
+
+  it("tells watchers when the capabilities change", () => {
+    const { service } = setup()
+    const seen: InboxSnapshot[] = []
+    service.watch((snapshot) => seen.push(snapshot))
+    service.setCapabilities({ contentSearch: true })
+    service.setCapabilities({ contentSearch: true })
+    service.setCapabilities({ contentSearch: false })
+    expect(seen.map((snapshot) => snapshot.capabilities)).toEqual([
+      { contentSearch: true },
+      { contentSearch: false },
+    ])
+    expect(service.snapshot().capabilities).toEqual({ contentSearch: false })
   })
 
   it("stores a settle mark stamped with the Host clock", async () => {

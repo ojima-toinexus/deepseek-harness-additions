@@ -1,6 +1,7 @@
 import { createInterface } from "node:readline/promises"
 import { Context } from "@deepseek-ai/cordis"
 import Authorization from "@deepseek-ai/dsh-authorization"
+import { credentialKey } from "@deepseek-ai/dsh-credentials"
 import Credentials from "@deepseek-ai/dsh-credentials-local"
 import Llm from "@deepseek-ai/dsh-llm"
 import * as pi from "@deepseek-ai/dsh-llm-pi-ai"
@@ -18,7 +19,7 @@ try {
   await ctx.plugin(pi, {})
 
   const result = await ctx.authorization.begin({
-    key: pi.recordKeyFor("openai-codex"),
+    key: credentialKey(pi.name, "openai-codex"),
     method: "oauth",
     signal: controller.signal,
     interaction: {

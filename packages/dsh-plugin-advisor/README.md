@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-advisor
+# @loutres/dsh-plugin-advisor
 
 Lets the agent consult a stronger advisor model at key moments of a task. It
 recreates the Claude Code `/advisor` tool for DeepSeek Harness: the agent gets
@@ -6,11 +6,11 @@ one tool, `advisor`, with no parameters, and the advisor answers with guidance
 only.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-advisor
+dsh plugin add @loutres/dsh-plugin-advisor
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `advisor` row.
 
 ## Settings

@@ -95,6 +95,7 @@ export interface ClientContext {
   effect(effect: () => (() => void) | undefined, label?: string): void
   /** Unguarded lookup, used for the namespace this plugin mounts itself. */
   get(name: string): unknown
+  provide(name: string, value: unknown): () => void
   sessions: SessionsService
   uiSession: UiSessionService
   uiWorkspace: UiWorkspaceService

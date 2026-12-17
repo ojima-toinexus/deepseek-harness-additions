@@ -1,5 +1,7 @@
 import type { Context } from "@deepseek-ai/cordis"
 import { Remote, TypertRemoteService } from "@deepseek-ai/dsh-typert-protocol"
+import { ACTIVITY_SERVICE, type ActivityFrame, type BusySessionsSource } from "../shared/activity"
+import { watchActivity } from "./activity"
 import type { NotifyPushApi } from "./push/control"
 import { type SubscriptionInput, validateSubscription } from "./push/subscription"
 
@@ -9,6 +11,8 @@ import { type SubscriptionInput, validateSubscription } from "./push/subscriptio
  * throw, so the field is symbol-keyed instead.
  */
 const API = Symbol("notifyPushApi")
+
+const SOURCE = Symbol("notifyActivitySource")
 
 /**
  * Browser bridge for Web Push. It only moves subscription facts and presence
@@ -52,5 +56,23 @@ export class NotifyPushService extends TypertRemoteService {
   @Remote
   async test(endpoint: string): Promise<{ result: "sent" | "gone" | "failed" }> {
     return { result: await this[API].test(endpoint) }
+  }
+}
+
+/**
+ * Browser bridge for the subagent activity. It needs no push storage, so the
+ * page can hold finished turns even when push is unavailable.
+ */
+export class NotifyActivityService extends TypertRemoteService {
+  [SOURCE]: BusySessionsSource
+
+  constructor(ctx: Context, source: BusySessionsSource) {
+    super(ctx, ACTIVITY_SERVICE)
+    this[SOURCE] = source
+  }
+
+  @Remote({ mode: "stream" })
+  async *watch(signal?: AbortSignal): AsyncIterable<ActivityFrame> {
+    yield* watchActivity(this[SOURCE], signal)
   }
 }

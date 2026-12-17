@@ -12,6 +12,7 @@ import {
   readRequestImages,
 } from "./images"
 import { conversationSessionId } from "./session-id"
+import { systemText } from "./system"
 import { declareTools } from "./tools"
 
 export type { AttachmentReader } from "./images"
@@ -25,15 +26,6 @@ export interface PrepareDeps {
 
 function invalid(message: string): NativeFailure {
   return new NativeFailure(message, FailureCode.invalidRequest)
-}
-
-function systemText(message: RequestMessage): string {
-  return message.content
-    .map((block) => {
-      if (block.type !== "text") throw invalid("System messages must contain text only")
-      return block.text
-    })
-    .join("")
 }
 
 function splitSystemPrompt(options: GenerateOptions<string>): {

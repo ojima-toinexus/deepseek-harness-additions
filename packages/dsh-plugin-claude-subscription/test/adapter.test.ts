@@ -29,7 +29,7 @@ const PREPARED: PreparedRequest = {
 
 const OPTIONS: GenerateOptions = { provider: ROUTE, model: "opus", messages: [] }
 
-const IMAGE_TARGET = { width: 10, height: 20, maxBytes: 30 }
+const IMAGE_TARGET = { width: 10, height: 20, maxImageBytes: 30, imageTargetBytes: 30 }
 
 const HELLO = completion(captured([{ type: "text", text: "hello" }], "end_turn"))
 

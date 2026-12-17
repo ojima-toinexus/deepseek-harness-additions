@@ -24,7 +24,7 @@ export const inject = [
   "modelDirectories",
 ]
 
-const PLUGIN_ID = "@1outres/dsh-plugin-model-picker"
+const PLUGIN_ID = "@loutres/dsh-plugin-model-picker"
 
 /** The composer seat this plugin shadows. */
 export const SEAT = "conversation.input.model"

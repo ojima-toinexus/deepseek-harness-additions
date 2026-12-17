@@ -1,6 +1,6 @@
 {
-  "name": "@1outres/dsh-plugins",
-  "version": "0.15.0",
+  "name": "@loutres/dsh-plugins",
+  "version": "0.17.0",
   "description": "Installs every plugin of the my-dsh-plugins collection into DeepSeek Harness at once.",
   "repository": {
     "type": "git",
@@ -31,27 +31,29 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0",
-    "node": ">=22"
+    "dsh": ">=0.3.0-rc.3 <0.4.0",
+    "node": "^24.22.3"
   },
   "dependencies": {
-    "@1outres/dsh-plugin-advisor": "workspace:*",
-    "@1outres/dsh-plugin-background": "workspace:*",
-    "@1outres/dsh-plugin-claude-subscription": "workspace:*",
-    "@1outres/dsh-plugin-claude-usage": "workspace:*",
-    "@1outres/dsh-plugin-daily-workspace": "workspace:*",
-    "@1outres/dsh-plugin-edit-message": "workspace:*",
-    "@1outres/dsh-plugin-exa": "workspace:*",
-    "@1outres/dsh-plugin-inbox": "workspace:*",
-    "@1outres/dsh-plugin-mobile": "workspace:*",
-    "@1outres/dsh-plugin-mode-memory": "workspace:*",
-    "@1outres/dsh-plugin-model-picker": "workspace:*",
-    "@1outres/dsh-plugin-notify": "workspace:*",
-    "@1outres/dsh-plugin-playwright": "workspace:*",
-    "@1outres/dsh-plugin-remote": "workspace:*",
-    "@1outres/dsh-plugin-restart": "workspace:*",
-    "@1outres/dsh-plugin-scratchpad": "workspace:*",
-    "@1outres/dsh-plugin-task-board": "workspace:*"
+    "@loutres/dsh-plugin-advisor": "workspace:*",
+    "@loutres/dsh-plugin-background": "workspace:*",
+    "@loutres/dsh-plugin-claude-subscription": "workspace:*",
+    "@loutres/dsh-plugin-claude-usage": "workspace:*",
+    "@loutres/dsh-plugin-daily-workspace": "workspace:*",
+    "@loutres/dsh-plugin-edit-message": "workspace:*",
+    "@loutres/dsh-plugin-exa": "workspace:*",
+    "@loutres/dsh-plugin-freehand": "workspace:*",
+    "@loutres/dsh-plugin-inbox": "workspace:*",
+    "@loutres/dsh-plugin-mobile": "workspace:*",
+    "@loutres/dsh-plugin-mode-memory": "workspace:*",
+    "@loutres/dsh-plugin-model-picker": "workspace:*",
+    "@loutres/dsh-plugin-notify": "workspace:*",
+    "@loutres/dsh-plugin-playwright": "workspace:*",
+    "@loutres/dsh-plugin-remote": "workspace:*",
+    "@loutres/dsh-plugin-restart": "workspace:*",
+    "@loutres/dsh-plugin-scratchpad": "workspace:*",
+    "@loutres/dsh-plugin-task-board": "workspace:*",
+    "@loutres/dsh-plugin-workspace-picker": "workspace:*"
   },
   "dsh": {
     "bundle": {

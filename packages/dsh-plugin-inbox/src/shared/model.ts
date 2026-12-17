@@ -18,9 +18,14 @@ export interface InboxSettings {
   readonly autoSettleDays: number
 }
 
+export interface InboxCapabilities {
+  readonly contentSearch: boolean
+}
+
 export interface InboxSnapshot {
   readonly marks: Readonly<Record<SessionId, InboxMark>>
   readonly settings: InboxSettings
+  readonly capabilities: InboxCapabilities
 }
 
 export type MarkAction =

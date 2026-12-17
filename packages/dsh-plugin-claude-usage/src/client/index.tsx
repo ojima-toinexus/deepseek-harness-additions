@@ -9,7 +9,7 @@ export const inject = ["slots", "locale", "remote"]
 
 export const NAMESPACE = "claude-usage"
 
-const PLUGIN_ID = "@1outres/dsh-plugin-claude-usage"
+const PLUGIN_ID = "@loutres/dsh-plugin-claude-usage"
 export const FOOTER_SLOT = "sidebar.footer.action"
 export const FOOTER_ID = "claude-usage"
 /** The scratchpad row uses the default order, so this sits after it. */

@@ -128,7 +128,11 @@ function createHarness(options: Partial<ScratchpadOptions> = {}) {
   })
 
   /** A Session created in `cwd`, which the Host creates. Live unless told otherwise. */
-  function session(id: string, cwd: string, extra: { origin?: "subagent"; live?: boolean } = {}) {
+  function session(
+    id: string,
+    cwd: string,
+    extra: { origin?: "subagent" | "side" | "rewind"; live?: boolean } = {},
+  ) {
     mkdirSync(cwd, { recursive: true })
     headers.set(id, { id, cwd, createdAt: ++created, origin: extra.origin })
     if (extra.live !== false) live.add(id)
@@ -169,6 +173,16 @@ describe("creating a scratch", () => {
     expect(h.registry.at(root)).toBeDefined()
     // The scratch is registered after the root, so it sits above it.
     expect(h.registry.workspaces[0]).toBe(scratch)
+  })
+
+  it("keeps a side conversation in the scratch it was forked into", async () => {
+    const h = createHarness()
+    await h.pad.start()
+    h.session("side", join(root, "a"), { origin: "side" })
+    h.pad.onSessionStarted("side", "startup")
+    await h.pad.idle()
+
+    expect(h.registry.at(join(root, "a"))?.sessionIds).toEqual(["side"])
   })
 
   it("leaves the root unregistered when registerRoot is off", async () => {

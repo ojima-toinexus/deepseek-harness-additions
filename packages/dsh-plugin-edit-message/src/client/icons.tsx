@@ -17,3 +17,19 @@ export function IconEdit({ size = 16 }: { size?: number }) {
     </svg>
   )
 }
+
+/** A close glyph (16px grid, 1px strokes), drawn for this dialog. */
+export function IconClose({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      strokeWidth={1}
+    >
+      <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" />
+    </svg>
+  )
+}

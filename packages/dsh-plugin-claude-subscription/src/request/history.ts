@@ -5,6 +5,7 @@ import type {
   DeveloperMessage,
   ImageBlock,
   RequestMessage,
+  SystemMessage,
   ToolResultMessage,
 } from "@deepseek-ai/dsh-llm"
 import {
@@ -23,6 +24,7 @@ import {
   requestVersionOf,
 } from "./images"
 import { parseToolArguments, replayableTurns } from "./replay"
+import { systemReminder, systemText } from "./system"
 
 export interface HistoryContext {
   /** The model of the request. Signed thinking replays only for turns this model made. */
@@ -72,6 +74,11 @@ function developerBlocks(message: DeveloperMessage): NativeBlock[] {
     if (block.type === "tool-addition" || block.type === "tool-removal") return []
     throw invalid(`Developer content of type ${block.type} cannot be sent`)
   })
+}
+
+function systemUpdateBlocks(message: SystemMessage): NativeBlock[] {
+  const text = systemText(message)
+  return text === "" ? [] : [textBlock(systemReminder(text))]
 }
 
 function toolResultBlock(message: ToolResultMessage, ctx: HistoryContext): NativeBlock {
@@ -173,7 +180,8 @@ export function framesOf(messages: readonly RequestMessage[], ctx: HistoryContex
         appendUserBlocks(frames, inputBlocks(message.content, ctx))
         break
       case "system":
-        throw invalid("System messages must come before the conversation history")
+        appendUserBlocks(frames, systemUpdateBlocks(message))
+        break
     }
   }
   frames.forEach(shieldFromCommandParsing)

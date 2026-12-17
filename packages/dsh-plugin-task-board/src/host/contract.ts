@@ -71,7 +71,7 @@ export interface ProjectResolver {
 }
 
 export interface SessionDirectoryPort {
-  directoryOf(sessionId: SessionId): Promise<string | undefined>
+  directoryOf(sessionId: SessionId): Promise<string>
   rootSessionOf(sessionId: SessionId): SessionId
 }
 

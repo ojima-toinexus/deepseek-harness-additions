@@ -8,7 +8,9 @@ import {
 } from "../src/host/dispatcher"
 import { Presence } from "../src/host/push/presence"
 import { topicOf } from "../src/host/push/sender"
+import { SubagentActivity } from "../src/host/subagents"
 import type { SessionStatusSource } from "../src/host/watch"
+import { createMuteRegistry } from "../src/shared/mute"
 import type { SessionStatusLike, SessionStatusMap } from "../src/shared/types"
 import { FakeSender, MemoryPushStore, pushSubscription } from "./fakes"
 
@@ -60,12 +62,16 @@ async function createHarness(options: HarnessOptions = {}) {
   const sender = new FakeSender()
   const warnings: string[] = []
   let config = { ...DEFAULT_CONFIG, ...options.config }
+  const mute = createMuteRegistry()
+  const subagents = new SubagentActivity()
   const dispatcher = new NotificationDispatcher({
     watcher: source,
     store,
     presence,
     sender,
     config: () => config,
+    notifies: (sessionId, kind) => mute.allows(sessionId, kind),
+    subagents,
     logger: { warn: (message) => warnings.push(message) },
   })
   const stop = dispatcher.start()
@@ -78,6 +84,8 @@ async function createHarness(options: HarnessOptions = {}) {
     warnings,
     dispatcher,
     stop,
+    mute: mute.service,
+    subagents,
     setConfig(next: Partial<typeof DEFAULT_CONFIG>) {
       config = { ...config, ...next }
     },
@@ -174,6 +182,106 @@ describe("NotificationDispatcher", () => {
     harness.source.set({ s1: { running: true, completionUnread: false } })
     harness.source.set({ s1: { running: false, completionUnread: false } })
     await vi.waitFor(() => expect(harness.sender.sent.length).toBeGreaterThan(0))
+  })
+
+  it("skips a finished turn of a muted Session", async () => {
+    const harness = await createHarness()
+    harness.mute.mute({ sessions: { getSnapshot: () => new Set(["s1"]) }, kinds: ["completion"] })
+    harness.source.set({ s1: { running: true, completionUnread: false } })
+    harness.source.set({ s1: { running: false, completionUnread: false } })
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(harness.sender.sent).toHaveLength(0)
+  })
+
+  it("skips a finished turn while subagents of the Session still run", async () => {
+    const harness = await createHarness()
+    harness.subagents.run("child", "s1")
+    harness.source.set({ s1: { running: true, completionUnread: false } })
+    harness.source.set({ s1: { running: false, completionUnread: false } })
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(harness.sender.sent).toHaveLength(0)
+  })
+
+  it("sends the finished turn that ends after the last subagent", async () => {
+    const harness = await createHarness()
+    harness.subagents.run("child", "s1")
+    harness.source.set({ s1: { running: true, completionUnread: false } })
+    harness.source.set({ s1: { running: false, completionUnread: false } })
+    harness.subagents.stop("child")
+    harness.source.set({ s1: { running: true, completionUnread: false } })
+    harness.source.set({ s1: { running: false, completionUnread: false } })
+
+    await vi.waitFor(() => expect(harness.sender.sent).toHaveLength(2))
+    expect(harness.sender.sent.map((sent) => messageOf(sent).title)).toEqual([
+      "Turn finished",
+      "Turn finished",
+    ])
+  })
+
+  it("sends a finished turn while only another Session has running subagents", async () => {
+    const harness = await createHarness()
+    harness.subagents.run("child", "s2")
+    harness.source.set({ s1: { running: true, completionUnread: false } })
+    harness.source.set({ s1: { running: false, completionUnread: false } })
+
+    await vi.waitFor(() => expect(harness.sender.sent).toHaveLength(2))
+  })
+
+  it("sends an approval of a Session whose subagents still run", async () => {
+    const harness = await createHarness()
+    harness.subagents.run("child", "s1")
+    harness.source.set({
+      s1: { running: true, completionUnread: false, pendingInteraction: approval() },
+    })
+    await vi.advanceTimersByTimeAsync(PENDING_DELAY_MS)
+
+    await vi.waitFor(() => expect(harness.sender.sent.length).toBeGreaterThan(0))
+    expect(messageOf(harness.sender.sent[0] as FakeSender["sent"][number]).title).toBe(
+      "Approval needed",
+    )
+  })
+
+  it("sends a finished turn of a Session with running subagents when the setting is off", async () => {
+    const harness = await createHarness({ config: { skipCompletionWhileSubagentsRun: false } })
+    harness.subagents.run("child", "s1")
+    harness.source.set({ s1: { running: true, completionUnread: false } })
+    harness.source.set({ s1: { running: false, completionUnread: false } })
+
+    await vi.waitFor(() => expect(harness.sender.sent).toHaveLength(2))
+  })
+
+  it("sends an approval of a Session muted only for other kinds", async () => {
+    const harness = await createHarness()
+    harness.mute.mute({
+      sessions: { getSnapshot: () => new Set(["s1"]) },
+      kinds: ["question", "plan-review", "completion"],
+    })
+    harness.source.set({
+      s1: { running: true, completionUnread: false, pendingInteraction: approval() },
+    })
+    await vi.advanceTimersByTimeAsync(PENDING_DELAY_MS)
+
+    await vi.waitFor(() => expect(harness.sender.sent.length).toBeGreaterThan(0))
+    expect(messageOf(harness.sender.sent[0] as FakeSender["sent"][number]).title).toBe(
+      "Approval needed",
+    )
+  })
+
+  it("drops a pending question muted during the delay", async () => {
+    const harness = await createHarness()
+    harness.source.set({
+      s1: {
+        running: true,
+        completionUnread: false,
+        pendingInteraction: { key: "question:1", kind: "question", questions: [] },
+      },
+    })
+    harness.mute.mute({ sessions: { getSnapshot: () => new Set(["s1"]) }, kinds: ["question"] })
+    await vi.advanceTimersByTimeAsync(PENDING_DELAY_MS)
+
+    expect(harness.sender.sent).toHaveLength(0)
   })
 
   it("obeys the master switch", async () => {

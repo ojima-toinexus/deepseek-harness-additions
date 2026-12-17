@@ -182,7 +182,6 @@ export interface PopupSearchLabels {
 
 export interface PopupSelectSpec {
   readonly kind: "popupSelect"
-  readonly searchMode?: "substring" | "fuzzy-label"
   searchLabels?(): PopupSearchLabels
   options(session: SessionContext, signal: AbortSignal): Promise<readonly SelectOption[]>
   onSelect(option: SelectOption, session: SessionContext): void | Promise<void>

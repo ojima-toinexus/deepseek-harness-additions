@@ -1,9 +1,11 @@
-/** Button, editor and error copy. */
+/** Button, dialog and error copy. */
 export const en: Record<string, string> = {
   edit: "Edit",
   "edit.running": "Stop the running turn to edit this message",
   "edit.files": "Messages with attached files can't be edited",
   "edit.noAccess": "You can't branch this session",
+  "dialog.title": "Edit message",
+  "dialog.close": "Close",
   "editor.aria": "Edit message",
   "editor.cancel": "Cancel",
   "editor.send": "Send",
@@ -25,6 +27,8 @@ export const ja: Record<string, string> = {
   "edit.running": "このメッセージを編集するには、実行中のターンを止めてください",
   "edit.files": "ファイルを添付したメッセージは編集できません",
   "edit.noAccess": "このセッションは分岐できません",
+  "dialog.title": "メッセージを編集",
+  "dialog.close": "閉じる",
   "editor.aria": "メッセージを編集",
   "editor.cancel": "キャンセル",
   "editor.send": "送信",

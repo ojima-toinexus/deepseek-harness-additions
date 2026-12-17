@@ -7,6 +7,7 @@ import { Config, type ParsedConfig, readSettings } from "./config"
 import { type NativeDeps, PROVIDER_ID } from "./contract"
 import { runNative } from "./native/run"
 import { discoverModels } from "./native/setup"
+import { systemTimers } from "./native/timers"
 import { createRelay } from "./relay/relay"
 import { type ImageAccess, imageRequestTarget } from "./request/images"
 import { modelInfo } from "./request/model-info"
@@ -63,6 +64,7 @@ export function apply(ctx: Context, config: ParsedConfig): void {
     createRelay,
     settings: () => readSettings(config),
     processEnv: () => process.env,
+    timers: systemTimers,
     inertMcpPath: fileURLToPath(new URL("./inert-mcp.js", import.meta.url)),
     nodePath: process.execPath,
     recordRateLimit: (snapshot) => usage.record(snapshot),

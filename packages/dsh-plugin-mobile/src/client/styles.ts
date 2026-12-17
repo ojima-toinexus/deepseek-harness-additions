@@ -208,7 +208,7 @@ ${ACTIVE}, ${ACTIVE} * {
 ${T} [data-row-key^="session:"][aria-selected="true"] > [class*="_rowActions"] {
   display: inline-flex;
 }
-${T} [data-row-key^="session:"][aria-selected="true"] > :is([class*="_time"], [class*="_pinIndicator"]) {
+${T} [data-row-key^="session:"][aria-selected="true"] :is([class*="_time"], [class*="_pinIndicator"]) {
   display: none;
 }
 ${T} [data-row-key] > [class*="_rowActions"] {
@@ -219,7 +219,7 @@ ${T} [data-row-key^="workspace:"]:hover > [class*="_chevron"],
 ${T} [class*="_searchResultRow"]:hover [class*="_rowActions"] {
   display: none;
 }
-${T} [data-row-key^="session:"]:not([aria-selected="true"]):hover > [class*="_time"] {
+${T} [data-row-key^="session:"]:not([aria-selected="true"]):hover [class*="_time"] {
   display: inline;
 }
 ${T} [data-row-key^="session:"]:not([aria-selected="true"]):hover > [class*="_pinIndicator"],

@@ -138,7 +138,7 @@ describe("theme color", () => {
 
     const meta = head.find((tag) => tag.name === "theme-color")
     expect(meta?.content).toBe("#111111")
-    expect(meta?.dataset.plugin).toBe("@1outres/dsh-plugin-mobile")
+    expect(meta?.dataset.plugin).toBe("@loutres/dsh-plugin-mobile")
     expect(observer.targets.size).toBe(2)
     stop()
   })

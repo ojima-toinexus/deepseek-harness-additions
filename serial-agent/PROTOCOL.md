@@ -1,7 +1,7 @@
 # dsh-serial-agent wire protocol, version 1
 
 This is the contract between `dsh-serial-agent` (Go, `serial-agent/`) and the
-serial gateway of `@1outres/dsh-plugin-remote` (TypeScript,
+serial gateway of `@loutres/dsh-plugin-remote` (TypeScript,
 `packages/dsh-plugin-remote/src/host/serial/`). Both sides must follow this
 file exactly. Change the protocol number when a change is not compatible.
 

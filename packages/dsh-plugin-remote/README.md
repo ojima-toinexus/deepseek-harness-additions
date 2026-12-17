@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-remote
+# @loutres/dsh-plugin-remote
 
 Works on remote machines over SSH, and on network-device consoles through a
 small serial agent, without installing anything on an SSH host. The agent gets
@@ -15,7 +15,7 @@ Linux/NixOS) that has the console cable plugged in. It dials out to the Harness
 over WebSocket, so no inbound port is opened on the client PC.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-remote
+dsh plugin add @loutres/dsh-plugin-remote
 ```
 
 ## What it adds
@@ -33,7 +33,7 @@ On the Host half, thirteen `remote_*` tools:
 | `remote_edit`          | Replaces literal text with the same rules as the built-in `edit` tool.           |
 | `remote_session_open`  | Opens an interactive shell or a network device CLI and keeps it open.            |
 | `remote_session_send`  | Types text or a named password field and waits for the output to settle.         |
-| `remote_session_read`  | Reads a page of the session output.                                              |
+| `remote_session_read`  | Reads a page of the session output, or waits for more output first.              |
 | `remote_session_break` | Sends a serial BREAK, for example to enter ROMMON or a boot loader.              |
 | `remote_session_close` | Closes the session and its remote shell.                                         |
 | `remote_serial_agents` | Lists the authorized serial agents and the ports each one offers.                |
@@ -153,6 +153,28 @@ lost. Ports with no subscriber close after the agent's `orphanTimeout`.
 A session can send a serial BREAK with `remote_session_break`; it is often the
 way into ROMMON or a boot loader. SSH sessions do not support it.
 
+## Interactive sessions
+
+`remote_session_open` keeps a shell or a device CLI open, and
+`remote_session_send` types into it. `remote_session_read` shows a page of what
+the session printed. Line numbers count from the first kept line, and the
+oldest lines fall off past `maxLines`.
+
+The default text view removes ANSI escape sequences and applies terminal cursor
+rules. A carriage return only moves the cursor to column 0; it does not erase
+the line. Line ends such as CR CR LF and CR NUL LF therefore keep their text.
+A backspace moves the cursor left without erasing a character.
+
+Pass `raw: true` to read each line as it arrived, before that processing.
+Control characters show as escapes such as `\r`, `\b`, and `\x1b`, and line
+numbers match the text view. Secret values are hidden before the escapes are
+added.
+
+Pass `wait: true` to wait before reading instead of calling the tool again and
+again. The read returns when the prompt shows, the output stops changing, the
+`timeoutMs` passes, or the session exits. The first line of the result says why
+it stopped. It returns at once when the output already ends on the prompt.
+
 ## Config
 
 The settings namespace is `remote`.
@@ -232,6 +254,8 @@ The settings namespace is `remote`.
   gateway path. A proxy that adds its own login, such as nginx
   `auth_request`, must leave the exact gateway path out of that login: the
   agent sends no browser cookie, and the gateway checks the agent key itself.
+  The Harness Web server admits this one path without a Harness login for the
+  same reason. Every other route keeps its own rule.
 - Encrypted private keys work through their passphrase field; an ssh agent on
   the Host also works.
 - Passwords cannot contain a newline.

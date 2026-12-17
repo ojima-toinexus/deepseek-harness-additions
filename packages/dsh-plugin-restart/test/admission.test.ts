@@ -13,18 +13,22 @@ function facts(overrides: { agentId?: string; rootAgentId?: string; preset?: str
   return { agentId: "a1", rootAgentId: "a1", preset: "cordis", ...overrides }
 }
 
+function offerFacts(overrides: { delegated?: boolean; preset?: string } = {}) {
+  return { delegated: false, preset: "cordis", ...overrides }
+}
+
 describe("restart admission", () => {
   it("offers the tool to a root Creator agent", () => {
-    expect(isRestartOffered(facts(), presets)).toBe(true)
+    expect(isRestartOffered(offerFacts(), presets)).toBe(true)
   })
 
   it("offers nothing to a sub-agent", () => {
-    expect(isRestartOffered(facts({ rootAgentId: "root" }), presets)).toBe(false)
+    expect(isRestartOffered(offerFacts({ delegated: true }), presets)).toBe(false)
   })
 
   it("offers nothing to another preset", () => {
-    expect(isRestartOffered(facts({ preset: "standard" }), presets)).toBe(false)
-    expect(isRestartOffered(facts({ preset: undefined }), presets)).toBe(false)
+    expect(isRestartOffered(offerFacts({ preset: "standard" }), presets)).toBe(false)
+    expect(isRestartOffered(offerFacts({ preset: undefined }), presets)).toBe(false)
   })
 
   it("explains a sub-agent refusal", () => {

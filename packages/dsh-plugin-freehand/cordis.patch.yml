@@ -1,0 +1,6 @@
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-freehand).
+# The @loutres/dsh-plugins bundle inserts the same "freehand" row, so select
+# one bundle or the other, never both.
+- insert:
+    - id: freehand
+      name: "@loutres/dsh-plugin-freehand"

@@ -56,7 +56,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = [
-            pkgs.nodejs_22
+            pkgs.nodejs_24
             pkgs.pnpm
             pkgs.git
             pkgs.go

@@ -22,6 +22,7 @@ import {
 export interface SerialGatewayHost {
   registerUpgrade(route: {
     path: string
+    auth: "anonymous"
     handler: (req: IncomingMessage, socket: Duplex, head: Buffer) => void | Promise<void>
   }): () => void
 }
@@ -56,6 +57,7 @@ export class SerialGateway {
     if (this.#removeRoute !== undefined) throw new Error("The serial gateway is already attached")
     const remove = host.registerUpgrade({
       path: this.#options.path,
+      auth: "anonymous",
       handler: (req, socket, head) => {
         this.#handleUpgrade(req, socket, head)
       },

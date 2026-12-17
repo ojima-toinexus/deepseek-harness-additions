@@ -2,14 +2,14 @@ import type { UsageReportResult } from "../shared/contract"
 import { createUsageStore } from "./store"
 import type { ClientContext, UsageBridge, UsageRemote, UsageStreamHandle } from "./types"
 
-const PACKAGE = "@1outres/dsh-plugin-claude-usage"
+const PACKAGE = "@loutres/dsh-plugin-claude-usage"
 const BASE_DELAY_MS = 1000
 const MAX_DELAY_MS = 30_000
 
 /** The Host method names and the wire names must stay in sync with the Host service. */
 const codec = {
   mode: "strict" as const,
-  typeSymbol: "@1outres/dsh-plugin-claude-usage/json",
+  typeSymbol: "@loutres/dsh-plugin-claude-usage/json",
   create: () => ({ parse: (value: unknown) => value }),
 }
 

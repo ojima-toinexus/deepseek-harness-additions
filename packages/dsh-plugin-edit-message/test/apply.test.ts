@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { apply, inject, NAMESPACE, NODE_KEY, NODE_PRIORITY, NODE_SLOT } from "../src/client/index"
-import type { ClientContext, StoredSlotEntry } from "../src/client/types"
+import {
+  ACTION_ID,
+  ACTION_ORDER,
+  apply,
+  inject,
+  NAMESPACE,
+  USER_ACTIONS_SLOT,
+} from "../src/client/index"
+import type { ClientContext } from "../src/client/types"
 
 interface StyleTag {
   dataset: Record<string, string>
@@ -37,12 +44,11 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function createHarness(options: { entries?: boolean } = {}) {
+function createHarness() {
   const effects: (() => void)[] = []
   const registrations: { options: Record<string, unknown>; component: unknown }[] = []
   const injected: string[] = []
   const locales: string[] = []
-  const stored: StoredSlotEntry[] = []
 
   const ctx = {
     effect: (effect: () => (() => void) | undefined) => {
@@ -63,7 +69,6 @@ function createHarness(options: { entries?: boolean } = {}) {
           )
         }
       },
-      ...(options.entries === false ? {} : { entries: () => stored }),
     },
     locale: {
       register: (namespace: string) => {
@@ -96,31 +101,21 @@ describe("edit-message client half", () => {
     )
   })
 
-  it("shadows the user message renderer above the shipped one, keeping Chat's locale", () => {
+  it("registers the Edit action in the user message action list", () => {
     const harness = createHarness()
     apply(harness.ctx)
 
-    expect(harness.injected).toEqual([NODE_SLOT])
+    expect(harness.injected).toEqual([USER_ACTIONS_SLOT])
     expect(harness.registrations).toHaveLength(1)
     const [entry] = harness.registrations
     expect(entry?.options).toEqual({
-      name: "conversation.chat.node",
-      key: "user",
-      priority: NODE_PRIORITY,
-      locale: "chat",
+      name: "conversation.chat.user-actions",
+      id: ACTION_ID,
+      order: ACTION_ORDER,
+      locale: NAMESPACE,
+      inject: expect.any(Function),
     })
-    expect(NODE_KEY).toBe("user")
-    expect(NODE_PRIORITY).toBeLessThan(0)
     expect(typeof entry?.component).toBe("function")
-  })
-
-  it("stays inactive when the slot registry exposes no entries", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-    const harness = createHarness({ entries: false })
-    apply(harness.ctx)
-    expect(harness.registrations).toEqual([])
-    expect(warn).toHaveBeenCalledOnce()
-    warn.mockRestore()
   })
 
   it("registers its dictionary and stylesheet and removes everything on teardown", () => {
@@ -129,7 +124,7 @@ describe("edit-message client half", () => {
 
     expect(harness.locales).toEqual([NAMESPACE])
     expect(styleTags).toHaveLength(1)
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-edit-message")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-edit-message")
     expect(styleTags[0]?.textContent).toContain(".dsh-em-action")
 
     harness.dispose()

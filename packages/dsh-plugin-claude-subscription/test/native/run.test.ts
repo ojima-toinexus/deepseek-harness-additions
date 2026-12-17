@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { setTimeout as sleep } from "node:timers/promises"
 import { afterEach, describe, expect, it } from "vitest"
 import type { NativeBlock, ToolManifestEntry } from "../../src/contract"
 import { FailureCode, NativeFailure } from "../../src/errors"
 import { runNative } from "../../src/native/run"
 import { sharedWorkdir } from "../../src/native/workdir"
 import { CLEAN_RELAY, capturedMessage, FAKE_RELAY_URL } from "../support/fake-relay"
+import { type ManualTimers, manualTimers } from "../support/manual-timers"
 import {
   cleanAnswer,
   drainRun,
@@ -794,12 +794,24 @@ describe("runNative", () => {
   })
 
   describe("idle timeout", () => {
+    const IDLE_SECONDS = 7
+    const IDLE_MS = IDLE_SECONDS * 1000
+    const STEP_MS = IDLE_MS - 1000
+
+    function idleHarness(
+      timers: ManualTimers,
+      scenario: HarnessOptions["scenario"],
+    ): NativeHarness {
+      return harness({ timers, settings: { readIdleTimeoutSeconds: IDLE_SECONDS }, scenario })
+    }
+
     it("fails a silent CLI and cleans up", async () => {
-      const created = harness({
-        settings: { readIdleTimeoutSeconds: 0.2 },
-        scenario: { script: [{ sleepMs: 30_000 }] },
-      })
-      const failure = await failureOf(run(created))
+      const timers = manualTimers()
+      const created = idleHarness(timers, { script: [{ sleepMs: 30_000 }] })
+      const pending = run(created)
+      await timers.armed()
+      timers.advance(IDLE_MS)
+      const failure = await failureOf(pending)
       expect(failure.code).toBe(FailureCode.timeout)
       expect(failure.failure.status).toBeUndefined()
       expect(created.relay.last().closed).toBe(true)
@@ -807,64 +819,70 @@ describe("runNative", () => {
     })
 
     it("restarts on every event", async () => {
-      const tick: FakeClaudeStep[] = [
-        { sleepMs: 100 },
-        { out: { type: "stream_event", event: { type: "ping" } } },
-      ]
-      const created = harness({
-        settings: { readIdleTimeoutSeconds: 0.5 },
-        scenario: {
-          script: [
-            ...tick,
-            ...tick,
-            ...tick,
-            ...tick,
-            ...tick,
-            ...tick,
-            ...tick,
-            ...tick,
-            ...cleanAnswer(),
-            { exit: 0 },
-          ],
-        },
+      const timers = manualTimers()
+      const events = 8
+      const created = idleHarness(timers, (root) => {
+        const script: FakeClaudeStep[] = []
+        for (let index = 0; index < events; index += 1) {
+          script.push({ waitFor: join(root, `release-${index}`) })
+          script.push({ out: { type: "stream_event", event: { type: "ping" } } })
+        }
+        script.push(...cleanAnswer(), { exit: 0 })
+        return { script }
       })
-      await expect(run(created)).resolves.toBeDefined()
+      const generator = runNative(preparedRequest(), undefined, created.deps)
+      for (let index = 0; index < events; index += 1) {
+        const pending = generator.next()
+        await timers.armed()
+        timers.advance(STEP_MS)
+        writeFileSync(join(created.root, `release-${index}`), "")
+        expect((await pending).value).toEqual({ type: "ping" })
+      }
+      await expect(drainRun(generator)).resolves.toBeDefined()
     })
 
     it("does not count time the consumer holds the generator", async () => {
-      const created = clean({ settings: { readIdleTimeoutSeconds: 0.2 } })
+      const timers = manualTimers()
+      const created = idleHarness(timers, { script: [...cleanAnswer(), { exit: 0 }] })
       const generator = runNative(preparedRequest(), undefined, created.deps)
-      await generator.next()
-      await sleep(400)
+      expect((await generator.next()).value).toEqual({
+        type: "content_block_delta",
+        delta: { type: "text_delta", text: "FIRST" },
+      })
+      expect(timers.waiting).toBe(false)
+      timers.advance(60_000)
       await expect(drainRun(generator)).resolves.toBeDefined()
     })
 
     it("covers a child that stops reading stdin", async () => {
-      const created = harness({
-        settings: { readIdleTimeoutSeconds: 0.3 },
-        scenario: { neverRead: true },
-      })
-      const started = Date.now()
-      const failure = await failureOf(
-        run(created, preparedRequest({ frames: [userFrame("x".repeat(2 * 1024 * 1024))] })),
+      const timers = manualTimers()
+      const created = idleHarness(timers, { neverRead: true })
+      const pending = run(
+        created,
+        preparedRequest({ frames: [userFrame("x".repeat(2 * 1024 * 1024))] }),
       )
+      await timers.armed()
+      timers.advance(IDLE_MS)
+      const failure = await failureOf(pending)
       expect(failure.code).toBe(FailureCode.timeout)
-      expect(Date.now() - started).toBeLessThan(5000)
     })
 
     it("ends a descendant that keeps stdout open after the launcher exits", async () => {
-      const created = harness({
-        settings: { readIdleTimeoutSeconds: 0.3 },
-        scenario: (root) => ({
-          script: [
-            { descendant: { pidFile: join(root, "descendant.pid"), inheritStdout: true } },
-            { exit: 0 },
-          ],
-        }),
-      })
-      const failure = await failureOf(run(created))
+      const timers = manualTimers()
+      const created = idleHarness(timers, (root) => ({
+        script: [
+          { descendant: { pidFile: join(root, "descendant.pid"), inheritStdout: true } },
+          { exit: 0 },
+        ],
+      }))
+      const pidFile = join(created.root, "descendant.pid")
+      const pending = run(created)
+      await eventually(() => existsSync(pidFile))
+      await timers.armed()
+      timers.advance(IDLE_MS)
+      const failure = await failureOf(pending)
       expect(failure.code).toBe(FailureCode.timeout)
-      const pid = Number(readFileSync(join(created.root, "descendant.pid"), "utf8"))
+      const pid = Number(readFileSync(pidFile, "utf8"))
       await eventually(() => !processAlive(pid))
     })
   })

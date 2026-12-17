@@ -4,7 +4,7 @@
  */
 export const USAGE_CSS = [
   "/* The host footer action row lays entries side by side and does not wrap. */",
-  ':has(> [data-slot="sidebar.footer.action"] > .dsh-cu-footer-root){flex-wrap:wrap}',
+  ':has(> [data-slot="sidebar.footer.action"] > [data-slot-item] > .dsh-cu-footer-root){flex-wrap:wrap}',
   ".dsh-cu-footer-root{display:flex;flex-direction:column;flex:1 0 100%;min-width:0}",
   ".dsh-cu-footer{box-sizing:border-box;width:calc(100% + 4px);height:42px;margin:8px -2px 0;padding:0 10px 0 8px;border:none;border-radius:12px;background:transparent;color:var(--dsw-alias-label-primary);font-family:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;overflow:hidden}",
   ".dsh-cu-footer:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}",

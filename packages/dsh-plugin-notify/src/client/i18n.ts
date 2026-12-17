@@ -37,6 +37,9 @@ export const en: Record<string, string> = {
   questionHint: "The agent asked you something, or proposed a plan to review.",
   completion: "Finished turns",
   completionHint: "A turn stopped running while you were looking elsewhere.",
+  skipCompletionWhileSubagentsRun: "Wait for subagents",
+  skipCompletionWhileSubagentsRunHint:
+    "Skip a finished turn while subagents of the session still run. You get the notice when the last turn ends.",
   showDetail: "Include request details",
   showDetailHint: "Adds the tool name, the approval reason, or the question text.",
   permission: "Browser permission",
@@ -95,6 +98,9 @@ export const ja: Record<string, string> = {
   questionHint: "エージェントが質問したか、確認してほしいプランを出しました。",
   completion: "ターンの終了",
   completionHint: "ほかの画面を見ている間に、ターンの実行が終わりました。",
+  skipCompletionWhileSubagentsRun: "サブエージェントの終了を待つ",
+  skipCompletionWhileSubagentsRunHint:
+    "セッションのサブエージェントが動いている間は、ターンの終了を通知しません。最後のターンが終わったときに通知します。",
   showDetail: "リクエストの詳細を含める",
   showDetailHint: "ツール名、承認の理由、質問の文面を通知に加えます。",
   permission: "ブラウザの許可",

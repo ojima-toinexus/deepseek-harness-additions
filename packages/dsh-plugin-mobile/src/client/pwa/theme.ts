@@ -5,7 +5,7 @@ import type { BooleanSetting } from "../types"
 export const THEME_QUERY = "(prefers-color-scheme: dark)"
 export const THEME_META = 'meta[name="theme-color"]'
 
-const OWNER = "@1outres/dsh-plugin-mobile"
+const OWNER = "@loutres/dsh-plugin-mobile"
 
 /** The slice of `HTMLMetaElement` the plugin uses. */
 export interface MetaElement {

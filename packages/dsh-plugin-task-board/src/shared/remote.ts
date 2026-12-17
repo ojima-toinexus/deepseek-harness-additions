@@ -18,7 +18,7 @@ import type {
 
 export const TASK_BOARD_SERVICE = "taskBoard"
 
-export const TASK_BOARD_PACKAGE = "@1outres/dsh-plugin-task-board"
+export const TASK_BOARD_PACKAGE = "@loutres/dsh-plugin-task-board"
 
 export const TASK_BOARD_COMMAND = "task"
 

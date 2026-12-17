@@ -215,9 +215,38 @@ export const INBOX_CSS = `
   }
 }
 
+.dsh-inbox-shelf-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-inbox-shelf-attention {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.dsh-inbox-shelf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dsw-alias-state-warn-primary);
+}
+
 .dsh-inbox-shelf-count {
   margin-left: auto;
+  flex-shrink: 0;
   font-variant-numeric: tabular-nums;
+}
+
+.dsh-inbox-shelf-attention + .dsh-inbox-shelf-count {
+  margin-left: 8px;
 }
 
 .dsh-inbox-chevron {

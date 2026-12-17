@@ -17,7 +17,7 @@ const PROJECT = projectSummary("/repo", { title: "Repo", workspaceId: "w1" })
 const USER = { kind: "user" } as const
 
 function createSessions(
-  directory: string | undefined,
+  directory: string,
   options: { failure?: Error } = {},
 ): SessionDirectoryPort {
   return {
@@ -31,13 +31,11 @@ function createSessions(
 
 interface HarnessOptions {
   readonly directory?: string
-  readonly missingDirectory?: boolean
   readonly failure?: Error
 }
 
 function createHarness(options: HarnessOptions = {}) {
-  const directory =
-    options.missingDirectory === true ? undefined : (options.directory ?? "/repo/src")
+  const directory = options.directory ?? "/repo/src"
   const tables = createMemoryTables()
   const store = createBoardStore(tables.boards, tables.cards)
   let sequence = 0
@@ -61,15 +59,6 @@ describe("task board remote api", () => {
   it("resolves the project of a session", async () => {
     const harness = createHarness()
     await expect(harness.api.projectOfSession("s1")).resolves.toEqual(ok(PROJECT))
-  })
-
-  it("reports a session without a directory", async () => {
-    const harness = createHarness({ missingDirectory: true })
-
-    const outcome = await harness.api.projectOfSession("s1")
-
-    expect(outcome.status).toBe("error")
-    expect(outcome.status === "error" ? outcome.error.code : undefined).toBe("session_not_found")
   })
 
   it("reports a session that cannot be inspected", async () => {

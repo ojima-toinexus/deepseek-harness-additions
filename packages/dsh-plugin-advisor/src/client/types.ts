@@ -72,14 +72,14 @@ export interface ConfigFormsService {
   ): () => void
 }
 
-export interface SessionRemote {
-  modelCatalog(): Promise<RemoteResult<ModelCatalog>>
+export interface ModelsRemote {
+  catalog(): Promise<RemoteResult<ModelCatalog>>
 }
 
 export type HostModelEvent = "llm/adapters-updated" | "llm/models-updated"
 
 export interface RemoteService {
-  readonly session: SessionRemote
+  readonly models: ModelsRemote
   $on(event: HostModelEvent, listener: () => void): () => void
 }
 

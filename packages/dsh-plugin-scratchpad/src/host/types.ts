@@ -22,6 +22,9 @@ export interface RegistryLike {
   readonly archivedSessionIds: readonly string[]
 }
 
+/** Coarse product classification of a Session (`@deepseek-ai/dsh-session`). */
+export type SessionOrigin = "subagent" | "side" | "rewind"
+
 /** The part of a Session header the plugin reads (`@deepseek-ai/dsh-session`). */
 export interface HeaderLike {
   readonly id: string
@@ -29,7 +32,7 @@ export interface HeaderLike {
   readonly createdAt: number
   /** Directory the Session was created in; it never changes. */
   readonly cwd?: string
-  readonly origin?: "subagent"
+  readonly origin?: SessionOrigin
 }
 
 export interface LoggerLike {

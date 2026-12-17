@@ -14,7 +14,13 @@ import type {
   TransportCall,
   TransportPrompter,
 } from "../transport/transport"
-import { compilePromptPattern, endsWithPrompt, TerminalBuffer } from "./terminal"
+import {
+  compilePromptPattern,
+  endsWithPrompt,
+  escapeRawLine,
+  type LineView,
+  TerminalBuffer,
+} from "./terminal"
 
 export interface InteractiveOptions {
   defaultPromptPattern: string
@@ -31,6 +37,18 @@ export interface SendInput {
   submit: boolean
   wait: boolean
   timeoutMs: number
+}
+
+export interface SessionReadWait {
+  timeoutMs: number
+  signal: AbortSignal
+}
+
+export interface SessionReadOptions {
+  offset: number
+  count: number
+  view: LineView
+  wait?: SessionReadWait
 }
 
 interface Boundary {
@@ -194,15 +212,24 @@ export class InteractiveSessions {
     return { sessionId: session.id, durationMs }
   }
 
-  read(sessionId: string, offset: number, count: number): SessionReadResult {
+  async read(sessionId: string, options: SessionReadOptions): Promise<SessionReadResult> {
     const session = this.#require(sessionId)
-    const page = session.buffer.page(offset, count)
+    const boundary =
+      options.wait === undefined
+        ? undefined
+        : await this.#waitForBoundary(session, options.wait.timeoutMs, options.wait.signal, false)
+    if (boundary !== undefined) session.lastReason = boundary.reason
+    const page = session.buffer.page(options.offset, options.count, options.view)
     return {
       sessionId,
       offset: page.offset,
       count: page.count,
       totalLines: page.totalLines,
-      lines: page.lines.map((line) => this.#redact(session, line)),
+      lines: page.lines.map((line) => {
+        const redacted = this.#redact(session, line)
+        return options.view === "raw" ? escapeRawLine(redacted) : redacted
+      }),
+      ...(boundary === undefined ? {} : { reason: boundary.reason }),
     }
   }
 

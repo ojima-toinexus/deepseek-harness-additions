@@ -258,6 +258,13 @@ export function SettingsPage({ form, t, notifier, push }: SettingsPageProps) {
           onChange={(next) => write("completion", next)}
         />
         <Toggle
+          label={t("skipCompletionWhileSubagentsRun")}
+          hint={t("skipCompletionWhileSubagentsRunHint")}
+          checked={config.skipCompletionWhileSubagentsRun}
+          disabled={disabled || !config.completion}
+          onChange={(next) => write("skipCompletionWhileSubagentsRun", next)}
+        />
+        <Toggle
           label={t("showDetail")}
           hint={t("showDetailHint")}
           checked={config.showDetail}

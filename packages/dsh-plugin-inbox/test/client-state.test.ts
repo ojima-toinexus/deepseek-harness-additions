@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest"
 import { createClock } from "../src/client/state/clock"
 import { createModeStore, MODE_STORAGE_KEY } from "../src/client/state/mode"
-import { createShelfStore, SHELF_STORAGE_KEY } from "../src/client/state/shelves"
+import {
+  createShelfStore,
+  GROUP_SHELF_STORAGE_KEY,
+  SHELF_STORAGE_KEY,
+} from "../src/client/state/shelves"
 import { createStore, type KeyValueStorage } from "../src/client/state/store"
 
 function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & {
@@ -60,8 +64,35 @@ describe("createShelfStore", () => {
     const shelves = createShelfStore(memoryStorage())
     expect(shelves.getSnapshot()).toEqual({
       open: { working: true, snoozed: false, settled: false },
+      groups: {},
       settledLimit: 10,
     })
+  })
+
+  it("keeps a group shelf closed until it is opened and remembers it", () => {
+    const storage = memoryStorage()
+    const shelves = createShelfStore(storage)
+    shelves.toggleGroup("bot:a")
+    expect(shelves.getSnapshot().groups).toEqual({ "bot:a": true })
+    shelves.toggleGroup("bot:a")
+    shelves.toggleGroup("bot:b")
+    expect(JSON.parse(storage.data.get(GROUP_SHELF_STORAGE_KEY) ?? "")).toEqual({
+      "bot:a": false,
+      "bot:b": true,
+    })
+    expect(createShelfStore(storage).getSnapshot().groups).toEqual({
+      "bot:a": false,
+      "bot:b": true,
+    })
+  })
+
+  it("ignores stored group shelves that are not a record of booleans", () => {
+    const broken = createShelfStore(memoryStorage({ [GROUP_SHELF_STORAGE_KEY]: "[" }))
+    expect(broken.getSnapshot().groups).toEqual({})
+    const mixed = createShelfStore(
+      memoryStorage({ [GROUP_SHELF_STORAGE_KEY]: JSON.stringify({ a: true, b: "yes" }) }),
+    )
+    expect(mixed.getSnapshot().groups).toEqual({ a: true })
   })
 
   it("remembers which shelves are open", () => {

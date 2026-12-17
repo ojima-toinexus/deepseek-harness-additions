@@ -7,12 +7,12 @@ import type {
   RemoteStreamHandle,
 } from "./types"
 
-const PACKAGE = "@1outres/dsh-plugin-remote"
+const PACKAGE = "@loutres/dsh-plugin-remote"
 
 /** The Host method names and the wire names must stay in sync with the Host service. */
 const codec = {
   mode: "strict" as const,
-  typeSymbol: "@1outres/dsh-plugin-remote/json",
+  typeSymbol: "@loutres/dsh-plugin-remote/json",
   create: () => ({ parse: (value: unknown) => value }),
 }
 

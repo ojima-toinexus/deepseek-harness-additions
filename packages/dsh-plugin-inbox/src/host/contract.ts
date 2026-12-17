@@ -1,4 +1,5 @@
 import type {
+  InboxCapabilities,
   InboxMark,
   InboxOutcome,
   InboxSettings,
@@ -24,10 +25,12 @@ export interface InboxService {
   snapshot(): InboxSnapshot
   watch(listener: SnapshotListener): () => void
   apply(sessionId: SessionId, action: MarkAction): Promise<InboxOutcome<InboxMark>>
+  setCapabilities(capabilities: InboxCapabilities): void
 }
 
 export interface InboxServiceDeps {
   readonly marks: MarkTable
   readonly clock: Clock
   readonly settings: InboxSettings
+  readonly capabilities: InboxCapabilities
 }

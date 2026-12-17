@@ -159,7 +159,7 @@ describe("claude-usage client half", () => {
     const test = harness()
     apply(test.ctx)
     expect(styleTags).toHaveLength(1)
-    expect(styleTags[0]?.dataset.plugin).toBe("@1outres/dsh-plugin-claude-usage")
+    expect(styleTags[0]?.dataset.plugin).toBe("@loutres/dsh-plugin-claude-usage")
     expect(styleTags[0]?.textContent).toContain(".dsh-cu-footer")
     test.dispose()
     expect(styleTags[0]?.removed).toBe(true)

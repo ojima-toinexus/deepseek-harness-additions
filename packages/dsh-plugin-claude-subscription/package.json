@@ -1,6 +1,6 @@
 {
-  "name": "@1outres/dsh-plugin-claude-subscription",
-  "version": "0.15.0",
+  "name": "@loutres/dsh-plugin-claude-subscription",
+  "version": "0.17.0",
   "description": "Unofficial DeepSeek Harness model provider that uses your own Claude subscription through the official Claude Code CLI. Not affiliated with Anthropic.",
   "repository": {
     "type": "git",
@@ -36,20 +36,20 @@
     "access": "public"
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.5 <0.3.0",
-    "node": ">=22"
+    "dsh": ">=0.3.0-rc.3 <0.4.0",
+    "node": "^24.22.3"
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "~3.19.0"
+    "@deepseek-ai/schemastery": "~3.20.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0"
+    "@deepseek-ai/cordis": "~4.2.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-attachment": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-subprocess": "0.2.2-rc.5"
+    "@deepseek-ai/cordis": "~4.2.1",
+    "@deepseek-ai/dsh-attachment": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-subprocess": "0.3.0-rc.3"
   },
   "dsh": {
     "bundle": {

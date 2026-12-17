@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-background).
-# The @1outres/dsh-plugins bundle inserts the same "background" row, so select
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-background).
+# The @loutres/dsh-plugins bundle inserts the same "background" row, so select
 # one bundle or the other, never both.
 - insert:
     - id: background
-      name: "@1outres/dsh-plugin-background"
+      name: "@loutres/dsh-plugin-background"

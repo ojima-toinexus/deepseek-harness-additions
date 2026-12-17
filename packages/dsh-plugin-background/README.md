@@ -1,21 +1,21 @@
-# @1outres/dsh-plugin-background
+# @loutres/dsh-plugin-background
 
 Paint an image behind the whole DeepSeek Harness Web UI. The interface stays
 usable: panels become translucent, a configurable veil keeps text readable, and
 the image can be blurred. Surfaces drawn over the conversation (the Settings
 dialog, the right panel while it covers the page, and the navigation drawer
 that the Harness shows below 768px (marked on the root by
-[`@1outres/dsh-plugin-mobile`](../dsh-plugin-mobile)) stay opaque, so their text
+[`@loutres/dsh-plugin-mobile`](../dsh-plugin-mobile)) stay opaque, so their text
 never sits on top of the chat.
 
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-background
+dsh plugin add @loutres/dsh-plugin-background
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `background` row.
 
 ## Settings
@@ -61,7 +61,7 @@ a component. Instead it:
    (`[data-shortcut-modal="settings"]`), the right panel in fullscreen
    (`[data-sidebar-right-panel="fullscreen"]`, used below 768px) and its
    floating tabs, and the Harness navigation drawer that
-   [`@1outres/dsh-plugin-mobile`](../dsh-plugin-mobile) marks with
+   [`@loutres/dsh-plugin-mobile`](../dsh-plugin-mobile) marks with
    `html[data-dsh-mobile]`. Only tokens are re-declared, so a collapsed panel
    stays see-through;
 4. registers a `settings.section` page that reads and writes the Host settings

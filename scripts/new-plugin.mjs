@@ -4,7 +4,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-const SCOPE = "@1outres"
+const SCOPE = "@loutres"
 const BUNDLE_DIRECTORY = "dsh-plugins"
 const REPOSITORY_URL = "git+https://github.com/1outres/my-dsh-plugins.git"
 /** Grey on purpose: the repository test asks for a tile color no other plugin is close to. */
@@ -41,7 +41,7 @@ function manifestOf(packageName, directoryName, name, bundleManifest) {
     license: "MIT",
     publishConfig: { access: "public" },
     engines: bundleManifest.engines,
-    peerDependencies: { "@deepseek-ai/cordis": "~4.1.0", react: "^18.2.0" },
+    peerDependencies: { "@deepseek-ai/cordis": "~4.2.1", react: "^19.3.1" },
     dsh: {
       bundle: { patch: ["./cordis.patch.yml"] },
       client: { platform: "web", inject: ["@deepseek-ai/dsh-client-locale"] },
@@ -106,6 +106,16 @@ function patchOf(name, packageName) {
 `
 }
 
+export function withBundleRow(patch, name, packageName) {
+  const lines = patch.split("\n")
+  const start = lines.indexOf("- insert:")
+  if (start < 0) throw new Error("the bundle patch has no insert block")
+  let end = start + 1
+  while (end < lines.length && lines[end].startsWith("    ")) end += 1
+  const row = [`    - id: ${name}`, `      name: "${packageName}"`]
+  return [...lines.slice(0, end), ...row, ...lines.slice(end)].join("\n")
+}
+
 /**
  * Create \`packages/dsh-plugin-<name>\` under \`root\` with every file the repository
  * test asks for, and add the package to the all-in-one bundle. Placeholder text
@@ -161,10 +171,7 @@ export async function createPlugin(root, name) {
       .map((key) => [key, dependencies[key]]),
   )
   await writeFile(bundleManifestPath, json(bundleManifest))
-  await writeFile(
-    patchPath,
-    `${patch.trimEnd()}\n    - id: ${name}\n      name: "${packageName}"\n`,
-  )
+  await writeFile(patchPath, withBundleRow(patch, name, packageName))
 
   return { directoryName, packageName }
 }

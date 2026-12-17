@@ -1,4 +1,4 @@
-import type { Context } from "@deepseek-ai/cordis"
+import { Context } from "@deepseek-ai/cordis"
 import {
   createAssistantMessage,
   createSystemMessage,
@@ -7,8 +7,10 @@ import {
   type Message,
   ToolCallId,
 } from "@deepseek-ai/dsh-llm"
-import { Session, SessionId } from "@deepseek-ai/dsh-session"
-import { describe, expect, it, vi } from "vitest"
+import { SessionId } from "@deepseek-ai/dsh-session"
+import SessionData from "@deepseek-ai/dsh-session-data-persisted"
+import { Session } from "@deepseek-ai/dsh-session-store"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { cliffThreshold } from "../src/cliff"
 import { installCliff } from "../src/cliff-host"
 
@@ -37,8 +39,18 @@ function appendStep(
   session.append("tool/result", { turn: 1, step, message: result }, append)
 }
 
-function conversation(id: string) {
-  const session = Session.create(SessionId(id))
+const context = new Context()
+beforeAll(async () => {
+  // Without a persistence backend the session log stays in memory.
+  await context.plugin(SessionData)
+})
+afterAll(async () => {
+  await context.fiber.dispose()
+})
+
+async function conversation(id: string) {
+  const data = await context.sessionData.create(SessionId(id))
+  const session = Session.fromData(data, { mode: "create" })
   session.append("turn/start", { turn: 1 })
   session.append(
     "system/message",
@@ -123,8 +135,8 @@ function harness() {
 describe("profile-wide Cliff Auto Compaction", () => {
   it("gates existing and new sessions by the live flag and token threshold, and restores the checkpoint on replay", async () => {
     const h = harness()
-    const a = conversation("a")
-    const b = conversation("b")
+    const a = await conversation("a")
+    const b = await conversation("b")
     const old = [...a.surface.nodes]
     await h.run(a)
     expect(a.surface.nodes).toEqual(old)
@@ -144,20 +156,22 @@ describe("profile-wide Cliff Auto Compaction", () => {
     expect(text).toContain("thought 1")
     expect(text).toContain("result 2")
     expect(text).not.toContain("x".repeat(501))
-    expect(Session.create(a.id, a.snapshotEvents()).surface.nodes).toEqual(a.surface.nodes)
+    const data = await context.sessionData.create(a.header, { seed: await a.readEvents() })
+    const replay = Session.fromData(data, { mode: "restore" })
+    expect(replay.surface.nodes).toEqual(a.surface.nodes)
     await h.run(b)
     expect(b.surface.nodes).toHaveLength(9)
-    const c = conversation("c")
+    const c = await conversation("c")
     await h.run(c)
     expect(c.surface.nodes).toHaveLength(9)
     h.enable(false)
-    const d = conversation("d")
+    const d = await conversation("d")
     await h.run(d)
     expect(d.surface.nodes).toHaveLength(old.length)
   })
   it("drops the old Cliff excerpt on a later cut and preserves the original log", async () => {
     const h = harness()
-    const s = conversation("again")
+    const s = await conversation("again")
     h.enable(true)
     await h.run(s)
     appendStep(s, 7, "y".repeat(12000))
@@ -172,7 +186,7 @@ describe("profile-wide Cliff Auto Compaction", () => {
   })
   it("keeps an entire tool call when a system update separates it from its result", async () => {
     const h = harness()
-    const s = conversation("protected-pair")
+    const s = await conversation("protected-pair")
     appendStep(s, 7, "protected".repeat(2500), () => {
       s.append(
         "system/message",
@@ -191,7 +205,7 @@ describe("profile-wide Cliff Auto Compaction", () => {
   it("recovers an actual overflow below the predicted threshold only when enabled", async () => {
     const h = harness()
     h.pressure(100)
-    const s = conversation("overflow")
+    const s = await conversation("overflow")
     expect(await h.run(s, "agent/request-error")).toBe("next")
     h.enable(true)
     expect(await h.run(s, "agent/request-error")).toEqual({ kind: "retry" })

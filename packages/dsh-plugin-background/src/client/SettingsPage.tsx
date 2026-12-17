@@ -1,4 +1,4 @@
-import { Switch } from "@deepseek-ai/dsh-client-ui-primitives"
+import { Switch } from "@deepseek-ai/dsh-client-ui-primitives/client"
 import type { ChangeEvent, CSSProperties, KeyboardEvent } from "react"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { normalizeConfig } from "./config"

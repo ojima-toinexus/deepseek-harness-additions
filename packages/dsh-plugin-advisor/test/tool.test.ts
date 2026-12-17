@@ -28,7 +28,7 @@ function agentOf(shape: SessionShape) {
   }
 }
 
-function execOf(agent: unknown, parent?: symbol): ToolRunContext {
+function execOf(agent: unknown, nested = false): ToolRunContext {
   return {
     callId: "c9",
     rootCallId: "c9",
@@ -36,7 +36,7 @@ function execOf(agent: unknown, parent?: symbol): ToolRunContext {
     arguments: {},
     agent,
     signal: new AbortController().signal,
-    ...(parent === undefined ? {} : { parent }),
+    ...(nested ? { parent: { token: Symbol("run_code"), host: undefined } } : {}),
     deferContext: () => {},
     concludeTurn: () => {},
   } as unknown as ToolRunContext
@@ -83,6 +83,7 @@ describe("advisor tool", () => {
   it("is an advisor tool with no parameters", () => {
     const { tool } = setup()
     expect(tool.name).toBe("advisor")
+    expect(tool.host).toBe("independent")
     expect(tool.parameters).toMatchObject({ type: "object" })
     expect(Object.keys((tool.parameters as { properties?: object }).properties ?? {})).toEqual([])
   })
@@ -121,7 +122,7 @@ describe("advisor tool", () => {
 
   it("tells the advisor when the call came from inside a program", async () => {
     const { tool, calls } = setup()
-    await tool.execute({}, execOf(agentOf(SESSION), Symbol("run_code")))
+    await tool.execute({}, execOf(agentOf(SESSION), true))
     expect(textOf(calls[0], -1)).toContain("from inside a run_code program")
   })
 

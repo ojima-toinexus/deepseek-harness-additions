@@ -1,14 +1,14 @@
-# @1outres/dsh-plugin-restart
+# @loutres/dsh-plugin-restart
 
 Lets a Creator session restart the DeepSeek Harness process and resumes that
 session when the process is back. The agent gets one tool, `restart_harness`.
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-restart
+dsh plugin add @loutres/dsh-plugin-restart
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `restart` row.
 
 ## What it does
@@ -30,8 +30,13 @@ The tool is offered only when both are true:
 - the agent is the root agent of its session, so a sub-agent never sees it;
 - the session uses one of the Creator presets in `presets`.
 
-`cordis` is the shipped Creator preset, and `creator-ptc` is this repository's
-copy of it.
+`cordis` is the shipped Creator preset, `creator-ptc` is this repository's copy
+of it, and `freehand-creator` is the Creator variant of the Freehand preset
+(see [`@loutres/dsh-plugin-freehand`](../dsh-plugin-freehand)).
+
+A `freehand-creator` session reaches its tools through the freehand tools
+bridge. The bridge offers the tools the session's agent can call, so
+`restart_harness` is offered there and the call works as it does in `cordis`.
 
 ## One restart at a time
 
@@ -93,17 +98,17 @@ shutdown disposes the context and clears its timers.
 
 The settings namespace is `restart`.
 
-| Key                   | Default                     | Meaning                                                                                 |
-| --------------------- | --------------------------- | --------------------------------------------------------------------------------------- |
-| `presets`             | `["cordis", "creator-ptc"]` | Agent preset ids that count as Creator mode.                                            |
-| `exitCode`            | `75`                        | Exit code that asks the supervisor to start DeepSeek Harness again. 1 to 255.           |
-| `resumeWithinMinutes` | `10`                        | A stored resume request older than this many minutes is dropped and logged.             |
-| `forceExitAfterMs`    | `15000`                     | Milliseconds after the exit request before the process is ended even if shutdown hangs. |
+| Key                   | Default                                         | Meaning                                                                                 |
+| --------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `presets`             | `["cordis", "creator-ptc", "freehand-creator"]` | Agent preset ids that count as Creator mode.                                            |
+| `exitCode`            | `75`                                            | Exit code that asks the supervisor to start DeepSeek Harness again. 1 to 255.           |
+| `resumeWithinMinutes` | `10`                                            | A stored resume request older than this many minutes is dropped and logged.             |
+| `forceExitAfterMs`    | `15000`                                         | Milliseconds after the exit request before the process is ended even if shutdown hangs. |
 
 ```yaml
 - id: restart
   config:
-    presets: ["cordis", "creator-ptc"]
+    presets: ["cordis", "creator-ptc", "freehand-creator"]
     exitCode: 75
 ```
 

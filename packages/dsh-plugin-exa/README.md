@@ -1,4 +1,4 @@
-# @1outres/dsh-plugin-exa
+# @loutres/dsh-plugin-exa
 
 Use [Exa](https://exa.ai) for DeepSeek Harness web search and web fetch. The
 plugin registers a search provider and a fetch provider, both with the id
@@ -9,11 +9,11 @@ search options.
 Install just this plugin:
 
 ```sh
-dsh plugin add @1outres/dsh-plugin-exa
+dsh plugin add @loutres/dsh-plugin-exa
 ```
 
 Or install it with every plugin in the repository through the
-[`@1outres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
+[`@loutres/dsh-plugins`](../dsh-plugins) bundle. Enable one or the other: both
 insert the same `exa` row.
 
 ## Set the API key

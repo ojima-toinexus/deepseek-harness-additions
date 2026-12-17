@@ -13,6 +13,7 @@ export const DEFAULT_CONFIG: NotifyConfig = {
   approval: true,
   question: true,
   completion: true,
+  skipCompletionWhileSubagentsRun: true,
   showDetail: true,
   push: true,
 }
@@ -29,6 +30,7 @@ export function normalizeConfig(value: Partial<NotifyConfig> | undefined): Notif
     approval: read("approval"),
     question: read("question"),
     completion: read("completion"),
+    skipCompletionWhileSubagentsRun: read("skipCompletionWhileSubagentsRun"),
     showDetail: read("showDetail"),
     push: read("push"),
   }

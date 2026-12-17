@@ -1,4 +1,6 @@
 import type { Context } from "@deepseek-ai/cordis"
+import type { BusySessionsSource } from "../../shared/activity"
+import type { MuteRegistry } from "../../shared/mute"
 import type { NotifyConfig } from "../../shared/types"
 import type { HostPushConfig } from "../config"
 import { NotificationDispatcher } from "../dispatcher"
@@ -20,9 +22,15 @@ export interface PushHostContext extends WatcherContext {
 /**
  * Start the Host push stack: one storage domain, the watcher, the dispatcher,
  * and the Remote service. The caller provides a context that has
- * `storageDomain`, `sessions`, and `sessionTitle`.
+ * `storageDomain`, `sessions`, and `sessionTitle`, and the live set of
+ * Sessions whose subagents still run.
  */
-export async function installPush(ctx: Context, config: HostPushConfig): Promise<void> {
+export async function installPush(
+  ctx: Context,
+  config: HostPushConfig,
+  mute: MuteRegistry,
+  subagents: BusySessionsSource,
+): Promise<void> {
   const host = ctx as unknown as PushHostContext
   const store = new DomainPushStore(await host.storageDomain.open(PUSH_DOMAIN))
   const presence = new Presence()
@@ -50,6 +58,8 @@ export async function installPush(ctx: Context, config: HostPushConfig): Promise
     presence,
     sender,
     config: () => liveConfig(config),
+    notifies: (sessionId, kind) => mute.allows(sessionId, kind),
+    subagents,
     logger: host.logger,
   })
   const control = new PushControl({
@@ -63,6 +73,7 @@ export async function installPush(ctx: Context, config: HostPushConfig): Promise
   host.effect(() => dispatcher.start(), "notify: push dispatcher")
   host.effect(() => () => store.close(), "notify: push store")
 }
+
 /** Read every volatile switch now, so a Settings change applies at once. */
 function liveConfig(config: HostPushConfig): NotifyConfig {
   return {
@@ -71,6 +82,7 @@ function liveConfig(config: HostPushConfig): NotifyConfig {
     approval: config.approval.get(),
     question: config.question.get(),
     completion: config.completion.get(),
+    skipCompletionWhileSubagentsRun: config.skipCompletionWhileSubagentsRun.get(),
     showDetail: config.showDetail.get(),
     push: config.push.get(),
   }

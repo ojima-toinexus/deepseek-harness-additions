@@ -1,6 +1,6 @@
-# Installs this plugin on its own (dsh plugin add @1outres/dsh-plugin-claude-subscription).
-# The @1outres/dsh-plugins bundle inserts the same "claude-subscription" row, so select
+# Installs this plugin on its own (dsh plugin add @loutres/dsh-plugin-claude-subscription).
+# The @loutres/dsh-plugins bundle inserts the same "claude-subscription" row, so select
 # one bundle or the other, never both.
 - insert:
     - id: claude-subscription
-      name: "@1outres/dsh-plugin-claude-subscription"
+      name: "@loutres/dsh-plugin-claude-subscription"

@@ -36,6 +36,10 @@ export function system(value: string): SystemMessage {
   return createSystemMessage(value)
 }
 
+export function systemOf(content: ContentBlock[]): SystemMessage {
+  return { ...createSystemMessage(""), content }
+}
+
 export function developer(content: ContentBlock[]): DeveloperMessage {
   return createDeveloperMessage({ content, source: { kind: "user" } })
 }
